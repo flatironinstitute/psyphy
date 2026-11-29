@@ -160,7 +160,7 @@ num_steps = 2000
 task = OddityTask(
     config=OddityTaskConfig(num_samples=int(MC_SAMPLES), bandwidth=float(bandwidth))
 )
-noise = GaussianNoise(sigma=0.1)
+noise = GaussianNoise()
 # ---- "Truth" model (ground truth) ----
 # This is the synthetic observer we will:
 #   1) sample parameters from (truth_params)
@@ -172,7 +172,7 @@ noise = GaussianNoise(sigma=0.1)
 task = OddityTask(
     config=OddityTaskConfig(num_samples=int(MC_SAMPLES), bandwidth=float(bandwidth))
 )
-noise = GaussianNoise(sigma=0.1)
+noise = GaussianNoise()
 
 # Set all Wishart process hyperparameters in Prior
 truth_prior = Prior(

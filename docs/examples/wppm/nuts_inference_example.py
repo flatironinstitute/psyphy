@@ -379,7 +379,7 @@ def load_fit(model, ref_points, truth_params):
 print("[1/7] Setting up ground-truth WPPM and simulating data...")
 
 task = OddityTask(config=OddityTaskConfig(num_samples=MC_SAMPLES, bandwidth=BANDWIDTH))
-noise = GaussianNoise(sigma=0.1)
+noise = GaussianNoise()
 
 truth_prior = Prior(
     input_dim=INPUT_DIM,
