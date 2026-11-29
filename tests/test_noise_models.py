@@ -30,7 +30,7 @@ class TestNoiseModels:
             likelihood=OddityTask(
                 config=OddityTaskConfig(num_samples=2000, bandwidth=1e-2)
             ),
-            noise=GaussianNoise(sigma=0.03),
+            noise=GaussianNoise(),
         )
 
     @pytest.fixture
@@ -40,7 +40,7 @@ class TestNoiseModels:
             likelihood=OddityTask(
                 config=OddityTaskConfig(num_samples=2000, bandwidth=1e-2)
             ),
-            noise=StudentTNoise(df=3.0, scale=0.03),
+            noise=StudentTNoise(df=3.0),
         )
 
     def test_noise_models_give_different_results(self, model_gaussian, model_student_t):
@@ -138,3 +138,11 @@ def test_default_noise_loglik_matches_explicit_gaussian():
         params=params, data=data, model=explicit, key=jr.PRNGKey(0)
     )
     assert jnp.array_equal(ll_default, ll_explicit)
+
+
+def test_noise_scale_arguments_raise_type_error():
+    """GaussianNoise has no sigma and StudentTNoise no scale, so each call raises."""
+    with pytest.raises(TypeError):
+        GaussianNoise(sigma=0.03)
+    with pytest.raises(TypeError):
+        StudentTNoise(df=3.0, scale=0.03)

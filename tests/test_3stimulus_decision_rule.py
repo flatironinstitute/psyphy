@@ -30,7 +30,7 @@ class TestThreeStimulusDecisionRule:
             likelihood=OddityTask(
                 config=OddityTaskConfig(num_samples=5000, bandwidth=1e-2)
             ),
-            noise=GaussianNoise(sigma=0.01),  # Small noise
+            noise=GaussianNoise(),
         )
         params = model.init_params(jr.PRNGKey(0))
 
@@ -72,7 +72,7 @@ class TestThreeStimulusDecisionRule:
             likelihood=OddityTask(
                 config=OddityTaskConfig(num_samples=5000, bandwidth=1e-2)
             ),
-            noise=GaussianNoise(sigma=0.01),  # Small noise for easy discrimination
+            noise=GaussianNoise(),
         )
         params = model.init_params(jr.PRNGKey(0))
 
@@ -110,7 +110,7 @@ class TestThreeStimulusDecisionRule:
             likelihood=OddityTask(
                 config=OddityTaskConfig(num_samples=5000, bandwidth=1e-2)
             ),
-            noise=GaussianNoise(sigma=0.05),
+            noise=GaussianNoise(),
         )
         params = model.init_params(jr.PRNGKey(0))
 
@@ -143,7 +143,7 @@ class TestThreeStimulusDecisionRule:
         model = WPPM(
             prior=Prior(input_dim=2, basis_degree=3, extra_embedding_dims=1),
             likelihood=OddityTask(),
-            noise=GaussianNoise(sigma=0.01),
+            noise=GaussianNoise(),
         )
         params = model.init_params(jr.PRNGKey(0))
 
@@ -289,7 +289,7 @@ class TestEdgeCases:
             likelihood=OddityTask(
                 config=OddityTaskConfig(num_samples=1000, bandwidth=1e-6)
             ),
-            noise=GaussianNoise(sigma=0.01),
+            noise=GaussianNoise(),
         )
         params = model.init_params(jr.PRNGKey(0))
 
@@ -320,7 +320,7 @@ class TestEdgeCases:
             likelihood=OddityTask(
                 config=OddityTaskConfig(num_samples=10, bandwidth=1e-2)
             ),
-            noise=GaussianNoise(sigma=0.01),
+            noise=GaussianNoise(),
         )
         params = model.init_params(jr.PRNGKey(0))
 
@@ -349,7 +349,7 @@ class TestEdgeCases:
         model = WPPM(
             prior=Prior(input_dim=2, basis_degree=2),
             likelihood=task,
-            noise=GaussianNoise(sigma=0.01),
+            noise=GaussianNoise(),
         )
         params = model.init_params(jr.PRNGKey(0))
 
@@ -387,7 +387,7 @@ class TestEdgeCases:
         model = WPPM(
             prior=Prior(input_dim=2, basis_degree=2),
             likelihood=task,
-            noise=GaussianNoise(sigma=0.01),
+            noise=GaussianNoise(),
         )
         params = model.init_params(jr.PRNGKey(0))
 
@@ -453,7 +453,7 @@ class TestEdgeCases:
         model = WPPM(
             prior=Prior(input_dim=2, basis_degree=2),
             likelihood=task,
-            noise=GaussianNoise(sigma=0.01),
+            noise=GaussianNoise(),
         )
         params = model.init_params(jr.PRNGKey(0))
 
@@ -496,7 +496,7 @@ class TestDecisionRuleSymmetry:
         model = WPPM(
             prior=Prior(input_dim=2, basis_degree=2),
             likelihood=task,
-            noise=GaussianNoise(sigma=0.01),
+            noise=GaussianNoise(),
         )
         params = model.init_params(jr.PRNGKey(0))
 
