@@ -33,7 +33,7 @@ class TestMCLikelihood:
         return WPPM(
             prior=Prior(input_dim=2, basis_degree=3),
             likelihood=OddityTask(),
-            noise=GaussianNoise(sigma=0.03),
+            noise=GaussianNoise(),
         )
 
     @pytest.fixture
@@ -101,7 +101,7 @@ class TestMCLikelihood:
             likelihood=OddityTask(
                 config=OddityTaskConfig(num_samples=5000, bandwidth=1e-3)
             ),
-            noise=GaussianNoise(sigma=0.03),
+            noise=GaussianNoise(),
         )
         mc_params = mc_model.init_params(jr.PRNGKey(42))
         ll_mc = mc_model.likelihood.loglik(
@@ -225,7 +225,7 @@ class TestMCLikelihood:
         model = WPPM(
             prior=Prior(input_dim=1, basis_degree=2),
             likelihood=task,
-            noise=GaussianNoise(sigma=0.0),
+            noise=GaussianNoise(),
         )
 
         ll = task.loglik(params=None, data=data, model=model)
@@ -338,7 +338,7 @@ class TestMCLikelihoodEdgeCases:
         return WPPM(
             prior=Prior(input_dim=2, basis_degree=3),
             likelihood=OddityTask(),
-            noise=GaussianNoise(sigma=0.03),
+            noise=GaussianNoise(),
         )
 
     def test_mc_likelihood_wishart_mode(self):
@@ -349,7 +349,7 @@ class TestMCLikelihoodEdgeCases:
             likelihood=OddityTask(
                 config=OddityTaskConfig(num_samples=500, bandwidth=1e-2)
             ),
-            noise=GaussianNoise(sigma=0.03),
+            noise=GaussianNoise(),
         )
 
         # Verify the basis degree is set
@@ -469,7 +469,7 @@ class TestGradientCompatibility:
             likelihood=OddityTask(
                 config=OddityTaskConfig(num_samples=500, bandwidth=1e-2)
             ),
-            noise=GaussianNoise(sigma=0.03),
+            noise=GaussianNoise(),
         )
 
     def test_gradients_are_finite_normal_case(self, model):
@@ -632,7 +632,7 @@ class TestProbabilityClipping:
             likelihood=OddityTask(
                 config=OddityTaskConfig(num_samples=1000, bandwidth=1e-3)
             ),
-            noise=GaussianNoise(sigma=0.001),  # Very low noise -> sharper decisions
+            noise=GaussianNoise(),
         )
 
     def test_log_likelihood_finite_at_chance(self, model):
@@ -757,7 +757,7 @@ class TestNumericalStability:
             likelihood=OddityTask(
                 config=OddityTaskConfig(num_samples=500, bandwidth=1e-2)
             ),
-            noise=GaussianNoise(sigma=1e-6),  # Tiny noise -> nearly singular Σ
+            noise=GaussianNoise(),
         )
 
         params = model.init_params(jr.PRNGKey(0))
@@ -793,7 +793,7 @@ class TestNumericalStability:
             likelihood=OddityTask(
                 config=OddityTaskConfig(num_samples=500, bandwidth=1e-2)
             ),
-            noise=GaussianNoise(sigma=0.001),  # Small noise
+            noise=GaussianNoise(),
         )
 
         params = model.init_params(jr.PRNGKey(0))
@@ -833,7 +833,7 @@ class TestConvergenceRate:
             likelihood=OddityTask(
                 config=OddityTaskConfig(num_samples=100, bandwidth=1e-2)
             ),
-            noise=GaussianNoise(sigma=0.03),
+            noise=GaussianNoise(),
         )
 
     def test_variance_decreases_with_more_samples(self, model):
@@ -897,7 +897,7 @@ class TestSimulate:
             likelihood=OddityTask(
                 config=OddityTaskConfig(num_samples=500, bandwidth=1e-2)
             ),
-            noise=GaussianNoise(sigma=0.03),
+            noise=GaussianNoise(),
         )
 
     @pytest.fixture

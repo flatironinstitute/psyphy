@@ -19,7 +19,7 @@ def test_local_covariance_positive_definite(diag_term):
         decay_rate=0.5,
     )
     task = OddityTask()
-    noise = GaussianNoise(sigma=1.0)
+    noise = GaussianNoise()
     model = WPPM(
         prior=prior,
         likelihood=task,
