@@ -81,7 +81,7 @@ def test_accepts_a_plain_callable():
 
 def _reload_with(tmp_path, **meta_changes):
     """The shipped weights re-saved with some metadata values replaced."""
-    from psyphy.model.likelihood.neural import save_network
+    from psyphy.model.likelihood import save_network
 
     shipped = FastOddityTask().network
     path = tmp_path / "other_task.npz"
@@ -306,7 +306,7 @@ def test_sub_chance_predictions_are_preserved():
     A two-million-sample simulation gives P(correct) near 0.17 for cases like
     this one.
     """
-    from psyphy.model.likelihood.features import oddity_features
+    from psyphy.model.likelihood import oddity_features
 
     network = FastOddityTask().network
     cov_ref = jnp.array([[5.74, 0.0], [0.0, 12.18]])

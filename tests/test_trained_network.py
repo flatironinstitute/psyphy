@@ -14,12 +14,8 @@ import pytest
 
 jnp = pytest.importorskip("jax.numpy")
 
-from psyphy.model.likelihood.neural import (  # noqa: E402
-    SCHEMA_VERSION,
-    TrainedNetwork,
-    forward_pass,
-    save_network,
-)
+from psyphy.model.likelihood import TrainedNetwork, save_network  # noqa: E402
+from psyphy.model.likelihood.neural import SCHEMA_VERSION, forward_pass  # noqa: E402
 
 ODDITY_REQUIRE = {
     "task": "oddity",

@@ -20,7 +20,7 @@ import jax.numpy as jnp
 import numpy as np
 import pytest
 
-from psyphy.model.likelihood.features import (
+from psyphy.model.likelihood import (
     align_displacement_2d,
     normalize_by_noise,
     oddity_features,
