@@ -39,19 +39,20 @@ network instead of a Monte Carlo simulation. It models the same observer and dec
 - **`TrainedNetwork`**, a trained network with its input standardization and metadata.
   `TrainedNetwork.from_npz(path, require=...)` loads one and raises `ValueError` when the
   file's `task`, `input_dim` or feature map differ from `require`, or when the file has no
-  metadata. `save_network` writes the format, and `forward_pass` is the forward pass
-  on its own. The network returns the logit of P(correct), and so must any `network`
-  passed to `FastOddityTask`. `FastOddityTask` checks the `metadata` of a network against
+  metadata. `save_network` writes the format. The network returns the logit of
+  P(correct), and so must any `network` passed to `FastOddityTask`. `FastOddityTask` checks the `metadata` of a network against
   `FastOddityTask.REQUIRED` when it is constructed, and raises the same `ValueError`. A
   plain callable has no `metadata` and is not checked.
 
   ```python
+  from psyphy.model.likelihood import FastOddityTask, TrainedNetwork
+
   network = TrainedNetwork.from_npz("my_weights.npz", require=FastOddityTask.REQUIRED)
   task = FastOddityTask(network=network)
   ```
 
 - **`normalize_by_noise`, `align_displacement_2d` and `oddity_features`** in
-  `psyphy.model.likelihood.features`: those are the 4 numbers per trial that `FastOddityTask`
+  `psyphy.model.likelihood`: those are the 4 numbers per trial that `FastOddityTask`
   passes to its network. `normalize_by_noise` works in any dimension and takes the task's
   pooling weight as `pooling_weight` (e.g., 2/3 for oddity, 1/2 for a two-interval task).
 
