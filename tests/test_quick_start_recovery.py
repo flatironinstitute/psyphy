@@ -66,7 +66,6 @@ LEARNING_RATE = 1e-4
 
 REF_POINT = jnp.array([[0.0, 0.0]])
 MAHAL_RADIUS = 2.8
-NOISE_SIGMA = 0.1
 
 # The two statistics are not equally strict, because they are not
 # equally well determined.
@@ -103,7 +102,7 @@ def _area_ratio(fitted, truth) -> float:
 def _simulate(n_trials: int = NUM_TRIALS):
     """Ground-truth model plus trials drawn from it, as the tutorial does."""
     task = OddityTask(config=OddityTaskConfig(num_samples=MC_SAMPLES))
-    noise = GaussianNoise(sigma=NOISE_SIGMA)
+    noise = GaussianNoise()
     truth_model = WPPM(prior=Prior(), likelihood=task, noise=noise)
     truth_params = truth_model.init_params(jr.PRNGKey(123))
 

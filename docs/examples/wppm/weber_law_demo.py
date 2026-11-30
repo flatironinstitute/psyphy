@@ -173,7 +173,7 @@ class WeberGroundTruth:
         self.diag_term = (
             DIAG_TERM  # same jitter as the fitted WPPM (see DIAG_TERM constant).
         )
-        self.noise = GaussianNoise(sigma=0.0)
+        self.noise = GaussianNoise()
         self.basis_degree = BASIS_DEGREE  # required by OddityTask._simulate_trial_mc
 
     def _compute_sqrt(self, _params, x: jnp.ndarray) -> jnp.ndarray:
@@ -294,7 +294,7 @@ model = WPPM(
     # 1D in put stimuli
     prior=prior,
     likelihood=task,  # 3-AFC odd-one out
-    noise=GaussianNoise(sigma=0.0),
+    noise=GaussianNoise(),
     diag_term=DIAG_TERM,  # matches WeberGroundTruth for a fair comparison
 )
 
@@ -814,7 +814,7 @@ if RUN_BASIS_SWEEP:
         model_d = WPPM(
             prior=prior_d,
             likelihood=task_sweep,
-            noise=GaussianNoise(sigma=0.0),
+            noise=GaussianNoise(),
             diag_term=DIAG_TERM,
         )
         opt_d = MAPOptimizer(
