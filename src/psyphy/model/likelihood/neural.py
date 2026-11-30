@@ -10,7 +10,8 @@ logit of ``P(correct)``, the same value for every PRNG key.
 The module holds the forward pass (:func:`forward_pass`), the network and its file
 (:class:`TrainedNetwork`, :func:`save_network`), and the oddity task that
 uses them (:class:`FastOddityTask`). The feature maps that turn a trial into
-network inputs are in :mod:`psyphy.model.likelihood.features`.
+network inputs, such as :func:`~psyphy.model.likelihood.oddity_features`, sit in
+the same package.
 
 Weight files
 ------------
@@ -51,13 +52,8 @@ from .base import BernoulliTaskLikelihood, log_probs_from_logit
 from .features import ODDITY_POOLING_WEIGHT, oddity_features
 
 __all__ = [
-    "SCHEMA_VERSION",
-    "REQUIRED_KEYS",
-    "ODDITY_2D_REQUIRE",
-    "DEFAULT_ODDITY_WEIGHTS",
     "TrainedNetwork",
     "FastOddityTask",
-    "forward_pass",
     "save_network",
 ]
 
@@ -167,8 +163,8 @@ class TrainedNetwork:
         Parameters
         ----------
         x : jnp.ndarray, shape (..., n_features)
-            Raw features, as produced by a feature map in
-            :mod:`psyphy.model.likelihood.features`.
+            Raw features from a feature map such as
+            :func:`~psyphy.model.likelihood.oddity_features`.
 
         Returns
         -------
@@ -383,7 +379,7 @@ class FastOddityTask(BernoulliTaskLikelihood):
     the same value for every PRNG key.
 
     The network takes 4 numbers per trial, computed by
-    :func:`~psyphy.model.likelihood.features.oddity_features`.
+    :func:`~psyphy.model.likelihood.oddity_features`.
     ``P(correct)`` does not change under an invertible affine change of stimulus
     coordinates, and that leaves 4 of the 8 numbers describing a 2-D trial.
 

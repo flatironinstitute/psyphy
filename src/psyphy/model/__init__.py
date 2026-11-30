@@ -31,7 +31,6 @@ from .likelihood import (
     OddityTask,
     OddityTaskConfig,
     TaskLikelihood,
-    TrainedNetwork,
 )
 from .noise import GaussianNoise, StudentTNoise
 from .prior import Prior
@@ -54,7 +53,6 @@ __all__ = [
     "OddityTask",
     "OddityTaskConfig",
     "FastOddityTask",
-    "TrainedNetwork",
     # Noise models
     "GaussianNoise",
     "StudentTNoise",

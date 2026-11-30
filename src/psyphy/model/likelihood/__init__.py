@@ -48,12 +48,7 @@ from .base import (
     log_probs_from_logit,
 )
 from .features import align_displacement_2d, normalize_by_noise, oddity_features
-from .neural import (
-    FastOddityTask,
-    TrainedNetwork,
-    forward_pass,
-    save_network,
-)
+from .neural import FastOddityTask, TrainedNetwork, save_network
 from .oddity import OddityTask, OddityTaskConfig
 
 __all__ = [
@@ -72,6 +67,5 @@ __all__ = [
     # Trained networks and their file format
     "FastOddityTask",
     "TrainedNetwork",
-    "forward_pass",
     "save_network",
 ]

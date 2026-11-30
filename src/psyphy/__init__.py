@@ -94,7 +94,6 @@ from .model.likelihood import (
     FastOddityTask,
     OddityTask,
     OddityTaskConfig,
-    TrainedNetwork,
 )
 from .model.noise import GaussianNoise, StudentTNoise
 from .model.prior import Prior
@@ -115,7 +114,6 @@ __all__ = [
     "OddityTask",
     "OddityTaskConfig",
     "FastOddityTask",
-    "TrainedNetwork",
     "GaussianNoise",  # default noise model
     "StudentTNoise",
     # Inference
