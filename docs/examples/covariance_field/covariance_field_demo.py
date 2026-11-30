@@ -213,7 +213,7 @@ model = WPPM(
     # ^note that model inherits basis_degree from prior.
     # basis_degree=4 gives Wishart mode with 5x5 basis functions
     likelihood=OddityTask(),
-    noise=GaussianNoise(sigma=0.1),
+    noise=GaussianNoise(),
     diag_term=1e-3,
 )
 

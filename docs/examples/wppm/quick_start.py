@@ -107,7 +107,7 @@ print("[1/5] Setting up ground-truth WPPM and simulating data...")
 
 # --8<-- [start:truth_model]
 task = OddityTask(config=OddityTaskConfig(num_samples=int(MC_SAMPLES)))
-noise = GaussianNoise(sigma=0.1)
+noise = GaussianNoise()
 
 # Set all Wishart process hyperparameters in Prior
 truth_prior = Prior()
