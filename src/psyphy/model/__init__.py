@@ -8,7 +8,7 @@ Includes
 --------
 - WPPM (core model)
 - Priors (Prior)
-- Tasks (TaskLikelihood base, OddityTask)
+- Tasks (TaskLikelihood base, OddityTask, FastOddityTask)
 - Noise models (GaussianNoise, StudentTNoise)
 
 All functions/classes use JAX arrays (jax.numpy as jnp) for autodiff
@@ -26,7 +26,12 @@ from .covariance_field import (
     contour_radii,
     covariance_to_arviz,
 )
-from .likelihood import OddityTask, OddityTaskConfig, TaskLikelihood
+from .likelihood import (
+    FastOddityTask,
+    OddityTask,
+    OddityTaskConfig,
+    TaskLikelihood,
+)
 from .noise import GaussianNoise, StudentTNoise
 from .prior import Prior
 from .wppm import WPPM
@@ -47,6 +52,7 @@ __all__ = [
     "TaskLikelihood",
     "OddityTask",
     "OddityTaskConfig",
+    "FastOddityTask",
     # Noise models
     "GaussianNoise",
     "StudentTNoise",

@@ -135,6 +135,8 @@ Changelog = "https://flatironinstitute.github.io/psyphy/changelog/"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/psyphy"]
+# trained weights for FastOddityTask, shipped in the wheel
+artifacts = ["src/psyphy/model/likelihood/weights/*.npz"]
 
 [tool.hatch.build.targets.sdist]
 include = ["src/psyphy", "README.md", "LICENSE.md", "CHANGELOG.md", "tests"]

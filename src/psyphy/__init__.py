@@ -32,6 +32,8 @@ Core design
    - Encodes the psychophysical decision rule.
    - WPPM: loglik and predict implemented via Monte Carlo
      observer simulations, using the noise model explicitly.
+   - FastOddityTask: the same quantity from a network fitted
+     to that simulation, the same value for every PRNG key.
 
 4. NoiseModel (model/noise.py):
    - Defines the distribution of internal representation noise.
@@ -88,7 +90,11 @@ from .inference.laplace import LaplaceApproximation
 
 # Inference
 from .inference.map_optimizer import MAPOptimizer
-from .model.likelihood import OddityTask, OddityTaskConfig
+from .model.likelihood import (
+    FastOddityTask,
+    OddityTask,
+    OddityTaskConfig,
+)
 from .model.noise import GaussianNoise, StudentTNoise
 from .model.prior import Prior
 from .model.wppm import WPPM
@@ -107,6 +113,7 @@ __all__ = [
     "Prior",
     "OddityTask",
     "OddityTaskConfig",
+    "FastOddityTask",
     "GaussianNoise",  # default noise model
     "StudentTNoise",
     # Inference

@@ -8,6 +8,54 @@ breaking changes are called out below but do not force a minor-version bump.
 
 ## [Unreleased]
 
+### Changed
+
+- **`psyphy.model.likelihood` is a package**: `base.py` holds `TaskLikelihood`,
+  `BernoulliTaskLikelihood` and `GaussianTaskLikelihood`, and `oddity.py` holds
+  `OddityTask` and `OddityTaskConfig`. Every public name is re-exported from
+  `psyphy.model.likelihood`, so imports are unchanged.
+
+### Added
+
+- **`FastOddityTask`**, the 3-AFC oddity likelihood evaluated by a small trained neural
+network instead of a Monte Carlo simulation. It models the same observer and decision rule as
+  `OddityTask`, and `loglik` returns the same value for every PRNG key. 2-D stimuli and
+  `GaussianNoise` only, and `predict` raises `NotImplementedError` for any other model.
+  The weights ship with psyphy. They're a small network, 2 hidden layers of 16, which we
+  trained via this script `scripts/train_oddity_fast_likelihood.py`.
+  `FastOddityTask().network.domain` gives the range of features it was trained on.
+
+  ```python
+  from psyphy.model import WPPM, Prior, GaussianNoise
+  from psyphy.model.likelihood import FastOddityTask
+
+  model = WPPM(
+      prior=Prior(input_dim=2, basis_degree=3),
+      likelihood=FastOddityTask(),
+      noise=GaussianNoise(),
+  )
+  ```
+
+- **`TrainedNetwork`**, a trained network with its input standardization and metadata.
+  `TrainedNetwork.from_npz(path, require=...)` loads one and raises `ValueError` when the
+  file's `task`, `input_dim` or feature map differ from `require`, or when the file has no
+  metadata. `save_network` writes the format. The network returns the logit of
+  P(correct), and so must any `network` passed to `FastOddityTask`. `FastOddityTask` checks the `metadata` of a network against
+  `FastOddityTask.REQUIRED` when it is constructed, and raises the same `ValueError`. A
+  plain callable has no `metadata` and is not checked.
+
+  ```python
+  from psyphy.model.likelihood import FastOddityTask, TrainedNetwork
+
+  network = TrainedNetwork.from_npz("my_weights.npz", require=FastOddityTask.REQUIRED)
+  task = FastOddityTask(network=network)
+  ```
+
+- **`normalize_by_noise`, `align_displacement_2d` and `oddity_features`** in
+  `psyphy.model.likelihood`: those are the 4 numbers per trial that `FastOddityTask`
+  passes to its network. `normalize_by_noise` works in any dimension and takes the task's
+  pooling weight as `pooling_weight` (e.g., 2/3 for oddity, 1/2 for a two-interval task).
+
 ### Fixed
 
 - **`WPPM` without `noise` now uses `GaussianNoise()`.** Before, the model built and

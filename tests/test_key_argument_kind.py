@@ -17,6 +17,7 @@ import pytest
 from psyphy.model import WPPM, OddityTask, Prior, WPPMCovarianceField
 from psyphy.model.likelihood import (
     BernoulliTaskLikelihood,
+    FastOddityTask,
     GaussianTaskLikelihood,
     TaskLikelihood,
 )
@@ -41,6 +42,7 @@ POSITIONAL = [
     GaussianTaskLikelihood.simulate,
     GaussianTaskLikelihood.loglik,
     OddityTask.predict,
+    FastOddityTask.predict,
     WPPM.log_likelihood_from_data,
     WPPM.log_posterior_from_data,
 ]
