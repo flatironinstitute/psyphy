@@ -20,6 +20,13 @@
 
 ---
 
+## BlackJAX Sampler
+---
+
+::: psyphy.inference.blackjax_sampler
+
+---
+
 ## Langevin Samplers
 ---
 
