@@ -180,7 +180,7 @@ def _run_fixed_kernel(
     ----------
     kernel : blackjax.SamplingAlgorithm
         Built with its settings, e.g. ``blackjax.mala(logdensity_fn, step_size)``.
-        Provides ``.init(position)`` and ``.step(key, state)``.
+        Provides ``.init(position, key)`` and ``.step(key, state)``.
     init_position : dict
         Starting PyTree, e.g. {"W": (2, 2, 2, 3)}.
     chain_keys : jnp.ndarray, shape (num_chains, 2)
@@ -202,8 +202,11 @@ def _run_fixed_kernel(
     """
 
     def run_one_chain(chain_key):
-        warmup_key, sample_key = jax.random.split(chain_key)
-        state = kernel.init(init_position)
+        # init key last: with threefry partitionable (JAX's default), warmup_key and
+        # sample_key equal jax.random.split(chain_key), so NUTS draws don't move
+        warmup_key, sample_key, init_key = jax.random.split(chain_key, 3)
+        # MCLMC draws its starting momentum from init_key, HMC-family kernels ignore it
+        state = kernel.init(init_position, init_key)
 
         def one_step(state, rng_key):
             state, info = kernel.step(rng_key, state)
