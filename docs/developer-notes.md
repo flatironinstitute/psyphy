@@ -134,9 +134,9 @@ depend on the engine:
   MCLMC none, not even `acceptance_rate`
 
 A new engine that reports a divergence, an energy or a tree size has to use those
-spellings, or `az.plot_energy` and the divergence ticks on a trace plot will not find the
-statistics they draw. R-hat and effective sample size need only the draws, so they work
-the same for every engine.
+spellings, or otherwise, `az.plot_energy` and the divergence ticks on a trace plot won't find the
+statistics to draw. R-hat and effective sample size only need the draws, which is why they should work
+the same for every inference engine.
 
 **Trade-offs:** The caller has to choose evaluation points, which is why `points` has no
 default. The diagnostics then describe $\Sigma$ at those points rather than the parameters
