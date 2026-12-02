@@ -223,7 +223,7 @@ class TestNUTSDownstreamIntegration:
         # pred.mean[i] ≈ E[p(correct | refs[i], comparisons[i], θ) | D]
         mean = pred.mean
         assert mean.shape == (2,)
-        assert jnp.all((mean > 0) & (mean < 1))
+        assert jnp.all((mean >= 0) & (mean <= 1))  # a probability can reach exactly 1.0
 
     def test_predictive_posterior_variance_shape(self, posterior_adaptive, tiny_model):
         # Variance over the posterior samples quantifies uncertainty about
