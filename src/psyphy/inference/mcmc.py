@@ -3,7 +3,7 @@ mcmc.py
 -------
 
 The chain loop that every psyphy MCMC engine shares. Private: the engines
-(:class:`NUTSSampler`, :class:`MALASampler`) are the public names.
+(:class:`NUTSSampler`, :class:`BlackJAXSampler`) are the public names.
 
 An engine builds its BlackJAX kernel and hands it to these functions. Everything
 else is the same for every engine:
