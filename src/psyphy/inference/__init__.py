@@ -11,22 +11,23 @@ Implementations
 ---------------
 - MAPOptimizer : maximum a posteriori fit with Optax optimizers.
 - NUTSSampler : full posterior sampling via NUTS (requires blackjax).
-- MALASampler : full posterior sampling via MALA, fixed step size (requires blackjax).
+- BlackJAXSampler : full posterior sampling with a BlackJAX MCMC algorithm,
+  e.g. HMC or MALA, at fixed settings (requires blackjax).
 - LaplaceApproximation : approximate posterior covariance around MAP (stub).
 - LangevinSampler : skeleton for Langevin-based sampling (stub).
 
 Optional dependencies
 ---------------------
-- NUTSSampler and MALASampler require blackjax: pip install 'psyphy[sampling]'
+- NUTSSampler and BlackJAXSampler require blackjax: pip install 'psyphy[sampling]'
 """
 
 from .base import InferenceEngine
+from .blackjax_sampler import BlackJAXSampler
 from .langevin import LangevinSampler
 from .laplace import LaplaceApproximation
-from .mala import MALASampler
 from .map_optimizer import MAPOptimizer
 
-# NUTSSampler and MALASampler import blackjax inside fit, so both classes import
+# NUTSSampler and BlackJAXSampler import blackjax inside fit, so both classes import
 # without it. A missing blackjax raises at .fit() time, with a message naming the extra.
 from .nuts import NUTSSampler
 
@@ -34,7 +35,7 @@ __all__ = [
     "InferenceEngine",
     "MAPOptimizer",
     "NUTSSampler",
-    "MALASampler",
+    "BlackJAXSampler",
     "LangevinSampler",
     "LaplaceApproximation",
 ]

@@ -13,6 +13,8 @@ This section collects end-to-end, runnable examples.
   inference, and credible bands on thresholds.
 - [Checking MCMC samples with ArviZ](wppm/mcmc_diagnostics.md): the four diagnostics, and
   which sampler argument to change when one fails.
+- [Sampling with other BlackJAX algorithms](wppm/blackjax_samplers.md): MALA, HMC and a
+  random walk through `BlackJAXSampler`, and the settings each one takes.
 - [Plotting ellipse fields](viz/ellipse_plots.md): drawing covariance and threshold fields with `psyphy.viz`.
 
 

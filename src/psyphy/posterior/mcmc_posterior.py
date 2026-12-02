@@ -11,7 +11,7 @@ Design
 ------
 MCMCPosterior stores raw chain draws as a dict of JAX arrays with shape
 (n_chains, n_draws, *param_shape). It is produced by any MCMC inference
-engine (NUTSSampler, future MALASampler, etc.) and consumed identically
+engine (NUTSSampler, BlackJAXSampler) and consumed identically
 to MAPPosterior by all downstream code.
 """
 
