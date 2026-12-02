@@ -10,8 +10,6 @@ for someone using the library). The tutorials under
 
 ## The log density uses one frozen PRNG key
 
-**Symbols:** [`NUTSSampler`](reference/inference.md#psyphy.inference.NUTSSampler)
-(`logdensity_key_seed`), [`OddityTask`](reference/model.md#psyphy.model.OddityTask).
 **Checked updated:** 2026-10-27
 
 **What we wanted.** Gradient-based samplers assume the log density is a fixed function of
@@ -19,9 +17,9 @@ the parameters. BlackJAX's NUTS integrates a trajectory and then accepts or reje
 comparing energies along the way, which only means anything if the same parameters give the
 same density every time.
 
-**What psyphy does** `OddityTask` has no closed-form likelihood. It estimates
+**What psyphy does** [`OddityTask`](reference/model.md#psyphy.model.OddityTask) has no closed-form likelihood. It estimates
 $P(\text{correct})$ by simulating `mc_samples` noisy internal representations per trial, so
-two calls with different keys give slightly different answers. `NUTSSampler` freezes one key
+two calls with different keys give slightly different answers. [`NUTSSampler`](reference/inference.md#psyphy.inference.NUTSSampler) freezes one key
 (`logdensity_key_seed`) for the whole run, so the sampler sees a deterministic function.
 
 **Trade-offs:** The sampler explores the posterior implied by that one noise realization,
@@ -33,7 +31,6 @@ that is the main argument for building one.
 
 ## One covariance field object, built from any fit
 
-**Symbols:** [`WPPMCovarianceField`](reference/model.md#psyphy.model.WPPMCovarianceField).
 **Checked updated:** 2026-11-22
 
 **What we wanted.** After any fit, 1 object that gives the covariance field. Many of
@@ -48,7 +45,7 @@ give the same result:
 - the field object: `fields(X)` gives $\Sigma$ for every parameter set of a fit at every
   stimulus point in `X`, in 1 call
 
-`WPPMCovarianceField` is a wrapper around the model. It holds the model and the fit's N
+[`WPPMCovarianceField`](reference/model.md#psyphy.model.WPPMCovarianceField) is a wrapper around the model. It holds the model and the fit's N
 parameter sets, and calls `model.local_covariance` for each set and each point. The `vmap`s
 and the averages over samples happen inside it, so a scientist doesn't write them.
 
@@ -110,7 +107,6 @@ sample axis gets in the way.
 
 ## Diagnostics run on $\Sigma$, and take the posterior rather than samples
 
-**Symbols:** [`covariance_to_arviz`](reference/model.md#psyphy.model.covariance_to_arviz).
 **Last updated:** 2026-10-27
 
 **What we wanted.** Convergence diagnostics that report real failures and not artifacts of
@@ -118,7 +114,7 @@ the parameterization.
 
 **What psyphy does.** $W$ is identified only up to an orthogonal rotation of its embedding
 axis, so two chains can describe the same covariance field from different orientations.
-R-hat on $W$ calls that non-convergence. `covariance_to_arviz` evaluates $\Sigma$ at points
+R-hat on $W$ calls that non-convergence. [`covariance_to_arviz`](reference/model.md#psyphy.model.covariance_to_arviz) evaluates $\Sigma$ at points
 the caller chooses and hands ArviZ that instead, in an `xarray.DataTree` with dimensions
 `(chain, draw, point, quantity)`. It takes the posterior object rather than samples from it,
 because `posterior.sample(n)` pools the chains and R-hat needs to know which chain a sample
@@ -144,8 +140,6 @@ themselves.
 
 ## MCMC engines share one chain loop, as functions
 
-**Symbols:** [`NUTSSampler`](reference/inference.md#psyphy.inference.NUTSSampler),
-[`MALASampler`](reference/inference.md#psyphy.inference.MALASampler).
 **Last updated:** 2026-11-17
 
 **What we wanted.** A second sampler without copying the 4 parts of a fit that have nothing
@@ -158,8 +152,8 @@ to do with the sampler.
 - all chains vmapped, burn-in then sampling
 - the draws wrapped in an `MCMCPosterior`
 
-An engine builds its BlackJAX kernel and calls `_fit_chains` with it. `NUTSSampler` and
-`MALASampler` each subclass `InferenceEngine` only. The engines tune in different ways
+An engine builds its BlackJAX kernel and calls `_fit_chains` with it. [`NUTSSampler`](reference/inference.md#psyphy.inference.NUTSSampler) and
+[`MALASampler`](reference/inference.md#psyphy.inference.MALASampler) each subclass `InferenceEngine` only. The engines tune in different ways
 (window adaptation for NUTS, none for MALA), so each one tunes before it hands over the
 kernel.
 
@@ -171,9 +165,6 @@ outside psyphy needs to write one.
 
 ## A parameter source is one method, and a posterior extends it
 
-**Symbols:** [`ParameterSource`](reference/posterior.md#psyphy.posterior.ParameterSource),
-[`ParameterPosterior`](reference/posterior.md#psyphy.posterior.ParameterPosterior),
-[`Prior.sample`](reference/model.md#psyphy.model.Prior.sample).
 **Last updated:** 2026-10-28
 
 **What we wanted.** One type for "a thing we can draw parameters from", so that a prior
@@ -182,11 +173,11 @@ predictive check and a posterior predictive check are the same code called twice
 returned $n$, so nothing accepted both. Four docstrings in the source built prior draws in a
 Python loop and wrapped the result in an `MCMCPosterior` to get something samplable.
 
-**What psyphy does.** `ParameterSource` declares `sample(n, *, key)` and nothing else.
-`ParameterPosterior` extends it with `model`, so the parameter source protocol is the
+**What psyphy does.** [`ParameterSource`](reference/posterior.md#psyphy.posterior.ParameterSource) declares `sample(n, *, key)` and nothing else.
+[`ParameterPosterior`](reference/posterior.md#psyphy.posterior.ParameterPosterior) extends it with `model`, so the parameter source protocol is the
 narrower of the two. `params` is not on either: `MAPPosterior.params` is the fitted parameter
 set, and `MCMCPosterior.params` raises because the posterior holds samples (its
-`mean_params` is the mean of them). The protocol stays asymmetric: `WPPM` holds its `Prior`,
+`mean_params` is the mean of them). The protocol stays asymmetric: `WPPM` holds its [`Prior`](reference/model.md#psyphy.model.Prior),
 so a prior carrying a model back would close a cycle. Drawing parameters is the overlap prior and posteriors share.
 
 Three things stayed off the protocol:
