@@ -4,10 +4,10 @@ Reproducing Hong et al. (2025) with psyphy, refit with the fast likelihood
 
 This script is a copy of ``hong2025_reproduction.py``. Stage 3 (the refit) uses
 ``FastOddityTask``, which evaluates the oddity likelihood with a small network
-instead of Monte Carlo sampling. Stages 2, 4 and 5 (threshold inversion) keep
-their Monte Carlo settings, so any difference between the two scripts' figures
-comes from the fit alone. Every output file starts with ``hong2025_fast_neural_``,
-so the two scripts never overwrite each other.
+instead of Monte Carlo sampling. Stages 2, 4 and 5 (threshold inversion) use
+it too, so the figures differ from the original script's through the fit and
+through the likelihood used in the inversion. Every output file starts with
+``hong2025_fast_neural_``, so the two scripts never overwrite each other.
 
 This  script fits *published human
 data from Hong et al. (2025)* and compares against the authors' own published fit.
@@ -24,7 +24,7 @@ run (``--subject``, default 1 = CH), never pooled.
   Stage 2 -- threshold contours, reproducing the paper's Figure 2B. Invert the
       oddity task to turn that noise field into 66.7%-correct discrimination
       thresholds, and plot them in the paper's own monitor-calibrated colors.
-      Monte Carlo but no optimizer. ~20 s on CPU at the default settings.
+      Fast likelihood but no optimizer. ca. 2 s on CPU at the paper's settings.
 
   Stage 3 -- refit. Start from a prior sample and fit psyphy's WPPM to the
       paper's trials, then compare the resulting *noise* field to theirs, and
@@ -36,7 +36,7 @@ run (``--subject``, default 1 = CH), never pooled.
       the same oddity inversion stage 2 runs, and compare the resulting
       *thresholds* to the published ones. This is the whole claim in one line:
       raw data -> our weights -> our contours -> the published figure. Reads
-      the saved weights, so it costs ~20 s on CPU and doesn't need a GPU.
+      the saved weights, so it costs ca. 2 s on CPU and doesn't need a GPU.
 
   Stage 5 -- the yardstick. "Close enough" needs a criterion, so we use the
       authors' own: they resampled the AEPsych trials 120 times, refit the WPPM
@@ -44,7 +44,7 @@ run (``--subject``, default 1 = CH), never pooled.
       the original, kept the top 114 (95% of 120), and took the union and
       intersection of the retained threshold contours as their 95% CI. We
       reproduce that definition and report how many of our contours fall
-      inside. Also ~20 s on CPU; the bootstrap contours ship pre-inverted.
+      inside. Also ca. 3 s on CPU; the bootstrap contours ship pre-inverted.
 
 The ordering is the point: stages 1-2 hold the model to account with the
 optimizer removed from the picture, so if stage 3 disagrees you already know
@@ -78,13 +78,12 @@ markdown page. CPU figures are from an Apple Silicon laptop with JAX using
 
     Stage 1  covariance check, 10 609 pts, deterministic  CPU   seconds
     Stage 2  Figure 2B, 49 refs, n_theta=16,
-             n_length=300, mc=500                         CPU   20-23 s
-    Stage 2  at the paper's settings (n_length=1000,
-             mc=2000): 13.4 s per reference point         CPU   ~11 min
-    Stages 1+2 together                                   CPU   24-36 s
-             (spread is CPU scheduling, not workload)
-    Stage 3  with the fast likelihood: not measured here; the
-             Monte Carlo figures in hong2025_reproduction.py do not apply
+             n_length=1000 (paper's settings)             CPU   1.8 s
+    Stage 4  same settings                                CPU   1.7 s
+    Stage 5  same settings                                CPU   2.6 s
+    (cluster node, 8 cores, float64; stage-timing job 7590035)
+    Stage 3  refit, 3 restarts, fast likelihood           CPU   52 s
+             (the Monte Carlo figures in hong2025_reproduction.py do not apply)
 
 For reference, the paper's own SLURM header requests an H100 for 14 h -- but
 that covers the main fit *plus* 120 bootstrap refits, not a single fit.
@@ -169,21 +168,17 @@ MODES = {
 
 # Threshold-inversion settings, shared by stage 2 (invert the paper's weights)
 # and stage 4 (invert ours). `n_theta` is the same in both; only the distance
-# grid and the Monte Carlo sample count differ.
+# grid differs.
 #
 # "paper" matches Hong et al. exactly and is the default: every committed
-# figure and quoted number comes from it. "fast" trades accuracy for ~30x less
-# wall clock -- it reproduces the published semi-axes to a median 2.18 %
-# (max 10.78 %) in 20-23 s instead of ~11 min, which is what keeps the
-# smoke test a smoke test.
+# figure and quoted number comes from it. "fast" uses a coarser distance grid
+# (n_length=300), which keeps the smoke test a smoke test.
 # --8<-- [start:threshold_settings]
 THRESHOLD_SETTINGS = {
     "paper": {
-        "mc_samples": 2000,
         "config": ThresholdConfig(n_theta=16, n_length=1000),
     },
     "fast": {
-        "mc_samples": 500,
         "config": ThresholdConfig(n_theta=16, n_length=300),
     },
 }
@@ -467,12 +462,12 @@ def stage1_exact_check(paths: dict[str, Path]) -> None:
 def stage2_thresholds(paths: dict[str, Path], thr: dict, subject: int) -> None:
     """Reproduce Figure 2B: threshold contours from the paper's own weights."""
     print("\n=== Stage 2: threshold contours (Figure 2B) from W_org ===")
-    mc_samples, config = thr["mc_samples"], thr["config"]
+    config = thr["config"]
 
     W_org = hong2025.load_reference_W(paths["weights"])  # (5, 5, 2, 3)
     # (49, 2), (49, 2, 2)
     coords, thres_published = hong2025.load_sigma_table(paths["thres_ellipses"])
-    model = hong2025.build_paper_model(mc_samples=mc_samples)
+    model = build_fast_model()
     posterior = MAPPosterior(params={"W": W_org}, model=model)
 
     # --8<-- [start:thresholds]
@@ -502,10 +497,7 @@ def stage2_thresholds(paths: dict[str, Path], thr: dict, subject: int) -> None:
         f"  semi-axis error  : median {np.median(rel_err) * 100:.2f} %, "
         f"max {rel_err.max() * 100:.2f} %"
     )
-    print(
-        f"  settings         : n_theta={config.n_theta}, "
-        f"n_length={config.n_length}, mc={mc_samples}"
-    )
+    print(f"  settings         : n_theta={config.n_theta}, n_length={config.n_length}")
 
     # The paper colors each ellipse by its reference stimulus, via a monitor
     # calibration matrix published alongside the data. Optional: the figure
@@ -623,8 +615,7 @@ def stage3_refit(
     print(f"  trials: {data.num_trials} (p_correct={float(data.responses.mean()):.4f})")
 
     # --8<-- [start:fit]
-    # Stage 3 uses FastOddityTask (no Monte Carlo). Stages 2, 4 and 5 keep the
-    # Monte Carlo OddityTask, so the figures differ only through the fit.
+    # Stages 2 to 5 all use FastOddityTask (no Monte Carlo).
     model = build_fast_model()
     optimizer = MAPOptimizer(
         steps=cfg["steps"],  # number of gradient steps per restart
@@ -664,8 +655,8 @@ def stage3_refit(
 
     # --8<-- [start:save_fit]
     # Persist the fitted weights. The fit is the expensive, GPU-bound step; the
-    # threshold inversion that turns these weights into Figure 2B is ~20 s on a
-    # laptop. Saving here is what lets stage 4 run anywhere, any number of
+    # threshold inversion that turns these weights into Figure 2B is ca. 2 s on a
+    # CPU. Saving here is what lets stage 4 run anywhere, any number of
     # times, without refitting.
     FITS_DIR.mkdir(parents=True, exist_ok=True)
     fit_path = FITS_DIR / f"hong2025_fast_neural_{mode}_fit.npz"
@@ -750,7 +741,7 @@ def stage4_end_to_end(
         return
 
     coords, thres_published = hong2025.load_sigma_table(paths["thres_ellipses"])
-    model = hong2025.build_paper_model(mc_samples=thr["mc_samples"])
+    model = build_fast_model()
 
     # --8<-- [start:end_to_end]
     # The only line that differs from stage 2: the weights are ours.
@@ -880,7 +871,7 @@ def stage5_bootstrap_envelope(
 
     # Our end-to-end contours, from the weights stage 3 fit.
     W_fit = jnp.asarray(np.load(fit_path)["W"])  # (5, 5, 2, 3)
-    model = hong2025.build_paper_model(mc_samples=thr["mc_samples"])
+    model = build_fast_model()
     thres_fit = np.asarray(  # (49, 2, 2)
         WPPMPredictivePosterior(
             MAPPosterior(model, {"W": W_fit}),
@@ -1006,7 +997,7 @@ def main() -> int:
     parser.add_argument(
         "--skip-thresholds",
         action="store_true",
-        help="skip stage 2 (the Figure 2B threshold inversion, ~20 s on CPU)",
+        help="skip stage 2 (the Figure 2B threshold inversion, ca. 2 s on CPU)",
     )
     parser.add_argument(
         "--skip-refit",
@@ -1042,24 +1033,23 @@ def main() -> int:
         default=None,
         help=(
             "inversion settings for stages 2 and 4. 'paper' matches Hong et al. "
-            "(~11 min per stage on CPU) and is the default; 'fast' is ~20 s and "
-            "is the default under --mode quick."
+            "(n_length=1000) and is the default; 'fast' (n_length=300) is the "
+            "default under --mode quick."
         ),
     )
     args = parser.parse_args()
 
     # Paper settings by default, so the committed figures and the numbers quoted
     # on the page come from the paper's own configuration. --mode quick falls
-    # back to "fast" unless asked otherwise, so the smoke test stays seconds and
-    # not ~22 min of inversion it was never meant to run.
+    # back to "fast" unless asked otherwise, so the smoke test uses the
+    # coarser distance grid.
     thr_name = args.threshold_settings or ("fast" if args.mode == "quick" else "paper")
     thr = THRESHOLD_SETTINGS[thr_name]
 
     print(f"device: {jax.devices()[0]}   x64: {jax.config.read('jax_enable_x64')}")
     print(
         f"threshold settings: {thr_name} "
-        f"(n_theta={thr['config'].n_theta}, n_length={thr['config'].n_length}, "
-        f"mc={thr['mc_samples']})"
+        f"(n_theta={thr['config'].n_theta}, n_length={thr['config'].n_length})"
     )
 
     # --8<-- [start:fetch]
