@@ -1,6 +1,6 @@
 # Quick start: fit your first covariance ellipse
 
-> **Goal:** run the full `psyphy` workflow in one short script, with no GPU required. We
+> **Goal:** run the full `psyphy` workflow in one short script (no GPU required). We
 > simulate data, fit a model and inspect the result.
 >
 > The complete runnable script is [`quick_start.py`](https://github.com/flatironinstitute/psyphy/blob/main/docs/examples/wppm/quick_start.py).
@@ -47,6 +47,9 @@ the synthetic observer. Its parameters are the ground truth we compare the fit a
 We generate `NUM_TRIALS` oddity-task responses at a single reference stimulus
 `ref = [0, 0]`. Probe displacements are scaled by the local covariance (constant
 Mahalanobis radius), so trial difficulty stays roughly uniform.
+
+1 reference point keeps the fit to seconds on a CPU. A full data set takes longer (see
+*Faster fits* under [Next steps](#next-steps)).
 
 ```python title="Simulate data"
 --8<-- "docs/examples/wppm/quick_start.py:simulate_data"
@@ -138,5 +141,9 @@ at the single reference point:
 ## Next steps
 
 - **Spatially-varying field:** scale up to a full 2-D grid in the [full example](full_wppm_fit_example.md).
-- **Your own data:** replace the simulated `TrialData` with your own `stimuli` and `responses` arrays. At the moment each trial has to be a reference and a comparison, `stimuli` of shape `(N, 2, d)`.
+- **Your own data:** [fit your own data](fit_your_own_data.md), from a CSV file to a fitted field. At the moment each trial has to be a reference and a comparison, `stimuli` of shape `(N, 2, d)`.
+- **Uncertainty:** [sample the posterior with NUTS](nuts_inference_example.md), then [check the samples](mcmc_diagnostics.md).
+- **Faster fits:** [`OddityTask`](../../reference/model.md#psyphy.model.OddityTask) needs a GPU for a data set the size of [Hong et al. (2025)](hong2025_reproduction.md#runtimes). For 2-D stimuli with `GaussianNoise`, [`FastOddityTask`](../../reference/model.md#psyphy.model.FastOddityTask) runs on a CPU: pass `likelihood=FastOddityTask()` to `WPPM` in place of `OddityTask(...)`.
+- **A published data set:** [reproduce Hong et al. (2025)](hong2025_reproduction.md)
+- **Plots:** [ellipse fields](../viz/ellipse_plots.md).
 - **API reference:** see [`MAPOptimizer`](../../reference/inference.md), [`WPPM`](../../reference/model.md), and [`WPPMCovarianceField`](../../reference/model.md).
