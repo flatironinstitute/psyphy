@@ -40,5 +40,7 @@ models of perceptual discrimination, currently the Wishart Process Psychophysica
 samples from the full posterior with the No-U-Turn Sampler (NUTS). The aim is to use that
 posterior to choose the next trial in an adaptive experiment.
 
+`psyphy` has 2 ways to compute the likelihood so far. The Monte Carlo one, `OddityTask`, comes first, because the fast one, `FastOddityTask`, is trained on it. The fast one runs on a CPU for 2-D stimuli (see [choosing a likelihood](examples/wppm/quick_start.md#next-steps)).
+
 The examples so far are on human color perception, but the model applies to any stimulus
 space where discrimination noise varies smoothly.
