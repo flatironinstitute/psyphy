@@ -6,6 +6,10 @@
 > The complete runnable script is [`quick_start.py`](https://github.com/flatironinstitute/psyphy/blob/main/docs/examples/wppm/quick_start.py).
 > For a spatially-varying field over a 2-D stimulus grid, see the [full example](full_wppm_fit_example.md).
 
+Discrimination thresholds are among the most widely used measures in perceptual science. Conventional methods need many trials to measure them, and many more with each added stimulus dimension. [Hong et al. (2025)](https://doi.org/10.7554/eLife.108943.2) showed that a Bayesian Wishart Process Psychophysical Model (WPPM) with a smoothness prior over perceptual noise can measure continuous discrimination fields across multidimensional stimulus domains.
+
+The WPPM describes how well an observer tells 2 nearby stimuli apart as a covariance ellipse that changes smoothly across stimulus space. It was developed for color discrimination, but it applies to other perceptual tasks as long as the underlying perceptual noise varies smoothly across the stimulus domain. We cover the model in the [full WPPM fit](full_wppm_fit_example.md), and in the [Hong et al. reproduction](hong2025_reproduction.md#background-the-wishart-process-psychophysical-model-wppm) as a tutorial.
+
 ---
 
 ### Runtime
