@@ -1,7 +1,7 @@
 # Checking MCMC samples with ArviZ
 
 [Sampling the posterior with the No-U-Turn Sampler (NUTS)](nuts_inference_example.md) ends
-with a distribution of threshold contours, samples we drew from the posterior. Here we show
+with a distribution of noise ellipses, samples we drew from the posterior. Here we show
 you how to check whether the samples represent the posterior, and which sampler argument to
 change when they do not.
 
