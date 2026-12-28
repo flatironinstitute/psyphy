@@ -103,7 +103,7 @@ contour by its own reference stimulus:
 
 ```python
 colors = hong2025.w2d_to_rgb(coords, M)          # (n_points, 3)
-plot_ellipses(coords, thresholds, colors=colors)
+psy.plot_ellipses(coords, thresholds, colors=colors)
 ```
 
 ---
@@ -131,9 +131,9 @@ only numpy and scipy. Use it to feed another plotting backend, or to test
 without a display:
 
 ```python
-from psyphy.viz import ellipse_segments
+import psyphy as psy
 
-segments, valid = ellipse_segments(centers, covs, scale=1.0)
+segments, valid = psy.ellipse_segments(centers, covs, scale=1.0)
 # segments: list of (n_points, 2) arrays, one per positive-definite covariance
 # valid:    bool mask of which covariances were drawable
 ```
