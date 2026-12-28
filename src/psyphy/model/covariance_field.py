@@ -17,8 +17,8 @@ Contents
   for convergence diagnostics that are not fooled by the non-identifiable
   orientation of W (see its docstring)
 - contour_radii / CredibleBand: the one-standard-deviation ellipse
-  (Mahalanobis-1 contour) of a covariance as a radius per direction. For the
-  oddity task that radius is the discrimination threshold
+  (Mahalanobis-1 contour) of a covariance as a radius per direction. This
+  radius is not the discrimination threshold
 
 Mathematical Background
 -----------------------
@@ -399,9 +399,12 @@ def contour_radii(covs: jnp.ndarray, directions: jnp.ndarray) -> jnp.ndarray:
     Writing a point on the ray as :math:`v = r\,u` turns the contour condition
     into :math:`r^2 u^\top \Sigma^{-1} u = 1`, which is the expression above.
     Along an eigenvector this is :math:`\sqrt{\lambda}`, i.e. exactly the
-    semi-axis :func:`psyphy.viz.ellipse_segments` draws at ``scale=1``. For the
-    oddity task this radius is the discrimination threshold, the just
-    noticeable difference, in direction ``u``.
+    semi-axis :func:`psyphy.viz.ellipse_segments` draws at ``scale=1``.
+
+    This radius is not the discrimination threshold. For the oddity task the
+    threshold is ca. 2.5 times larger, and
+    :class:`psyphy.posterior.WPPMPredictivePosterior` with
+    ``threshold_pred=True`` computes it.
 
     Parameters
     ----------
