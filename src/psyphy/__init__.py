@@ -41,17 +41,15 @@ Core design
 
 Unified import style
 --------------------
-Top-level (core models + session):
-  from psyphy import WPPM, Prior, OddityTask, GaussianNoise, MAPOptimizer
-  from psyphy import ExperimentSession, ResponseData, TrialBatch
+Every public name is at the top level:
+  import psyphy as psy
+  model = psy.WPPM(prior=psy.Prior(), likelihood=psy.OddityTask(), noise=psy.GaussianNoise())
+  map_estimate = psy.MAPOptimizer(steps=600).fit(model=model, data=data, seed=4)
+  sampler = psy.NUTSSampler(num_warmup=200, num_samples=500, num_chains=4)
+  psy.plot_ellipses(centers=centers, covs=covs, ax=ax)
 
-Subpackages:
-  from psyphy.model import WPPM, Prior, OddityTask, GaussianNoise, StudentTNoise
-  from psyphy.inference import MAPOptimizer, LangevinSampler, LaplaceApproximation
-  from psyphy.acquisition import expected_improvement, upper_confidence_bound, mutual_information
-  from psyphy.acquisition import optimize_acqf, optimize_acqf_discrete, optimize_acqf_random
-  from psyphy.trial_placement import GridPlacement, SobolPlacement
-  from psyphy.utils import grid_candidates, sobol_candidates, custom_candidates, chebyshev_basis
+The subpackage paths (psyphy.model, psyphy.inference, psyphy.posterior,
+psyphy.viz, ...) reach the same objects.
 
 Data flow
 ---------
@@ -73,57 +71,111 @@ Extensibility
 ----------------------------------------------------------------------
 """
 
-# Data
-# Re-export subpackages for unified import style (e.g., psyphy.model, psyphy.inference)
-# from . import acquisition as acquisition
 from . import data as data
 from . import inference as inference
 from . import model as model
 from . import posterior as posterior
-
-# from . import session as session
 from . import trial_placement as trial_placement
 from . import utils as utils
-from .data.dataset import ResponseData, TrialBatch, TrialData
-from .inference.langevin import LangevinSampler
-from .inference.laplace import LaplaceApproximation
-
-# Inference
-from .inference.map_optimizer import MAPOptimizer
-from .model.likelihood import (
+from . import viz as viz
+from .data import ResponseData, TrialBatch, TrialData
+from .inference import (
+    BlackJAXSampler,
+    InferenceEngine,
+    LangevinSampler,
+    LaplaceApproximation,
+    MAPOptimizer,
+    NUTSSampler,
+)
+from .model import (
+    WPPM,
+    CredibleBand,
     FastOddityTask,
+    GaussianNoise,
+    Model,
     OddityTask,
     OddityTaskConfig,
+    Prior,
+    StudentTNoise,
+    TaskLikelihood,
+    WPPMCovarianceField,
+    contour_radii,
+    covariance_to_arviz,
 )
-from .model.noise import GaussianNoise, StudentTNoise
-from .model.prior import Prior
-from .model.wppm import WPPM
-
-# Posterior
-from .posterior.parameter_posterior import ParameterPosterior
-from .posterior.posterior import MAPPosterior
-from .posterior.predictive_posterior import PredictivePosterior, WPPMPredictivePosterior
-
-# Experiment orchestration
-# from .session.experiment_session import ExperimentSession
+from .model.likelihood import (
+    BernoulliTaskLikelihood,
+    GaussianTaskLikelihood,
+    TrainedNetwork,
+    align_displacement_2d,
+    log_probs_from_logit,
+    normalize_by_noise,
+    oddity_features,
+    save_network,
+)
+from .posterior import (
+    MAPPosterior,
+    MCMCPosterior,
+    ParameterPosterior,
+    ParameterSource,
+    PredictivePosterior,
+    ThresholdConfig,
+    WPPMPredictivePosterior,
+)
+from .trial_placement import GridPlacement, SobolPlacement
+from .utils import chebyshev_basis
+from .viz import auto_scale, ellipse_segments, plot_ellipses
 
 __all__ = [
-    # Core model
-    "WPPM",  # needs task for likelihood and noise model
+    # Model
+    "WPPM",
+    "Model",
     "Prior",
+    "WPPMCovarianceField",
+    "CredibleBand",
+    "contour_radii",
+    "covariance_to_arviz",
+    "GaussianNoise",
+    "StudentTNoise",
+    # Task likelihoods
+    "TaskLikelihood",
+    "BernoulliTaskLikelihood",
+    "GaussianTaskLikelihood",
     "OddityTask",
     "OddityTaskConfig",
     "FastOddityTask",
-    "GaussianNoise",  # default noise model
-    "StudentTNoise",
+    "TrainedNetwork",
+    "save_network",
+    "log_probs_from_logit",
+    "normalize_by_noise",
+    "align_displacement_2d",
+    "oddity_features",
     # Inference
+    "InferenceEngine",
     "MAPOptimizer",
+    "NUTSSampler",
+    "BlackJAXSampler",
     "LangevinSampler",
     "LaplaceApproximation",
-    # Data handling
+    # Posteriors
+    "ParameterSource",
+    "ParameterPosterior",
+    "MAPPosterior",
+    "MCMCPosterior",
+    "PredictivePosterior",
+    "WPPMPredictivePosterior",
+    "ThresholdConfig",
+    # Data
     "ResponseData",
     "TrialBatch",
     "TrialData",
+    # Plotting
+    "plot_ellipses",
+    "ellipse_segments",
+    "auto_scale",
+    # Trial placement and utilities
+    "GridPlacement",
+    "SobolPlacement",
+    "chebyshev_basis",
     # Subpackages
     "model",
     "inference",
@@ -131,4 +183,5 @@ __all__ = [
     "trial_placement",
     "utils",
     "data",
+    "viz",
 ]
