@@ -38,16 +38,7 @@ sys.path.insert(
 # --8<-- [start:imports]
 import blackjax
 
-from psyphy.data import TrialData
-from psyphy.inference import BlackJAXSampler, MAPOptimizer
-from psyphy.model import (
-    WPPM,
-    GaussianNoise,
-    OddityTask,
-    OddityTaskConfig,
-    Prior,
-    WPPMCovarianceField,
-)
+import psyphy as psy
 
 # --8<-- [end:imports]
 
@@ -94,11 +85,11 @@ NUM_WARMUP = _cfg["warmup"]
 NUM_SAMPLES = _cfg["samples"]
 NUM_CHAINS = _cfg["chains"]
 
-task = OddityTask(
-    config=OddityTaskConfig(num_samples=_cfg["mc_samples"], bandwidth=BANDWIDTH)
+task = psy.OddityTask(
+    config=psy.OddityTaskConfig(num_samples=_cfg["mc_samples"], bandwidth=BANDWIDTH)
 )
-truth_model = WPPM(
-    prior=Prior(
+truth_model = psy.WPPM(
+    prior=psy.Prior(
         input_dim=INPUT_DIM,
         basis_degree=BASIS_DEGREE,
         extra_embedding_dims=EXTRA_DIMS,
@@ -106,12 +97,14 @@ truth_model = WPPM(
         variance_scale=VARIANCE_SCALE,
     ),
     likelihood=task,
-    noise=GaussianNoise(),
+    noise=psy.GaussianNoise(),
     diag_term=DIAG_TERM,
 )
 # {"W": (3, 3, 2, 3)}: degree 0 to 2 in x1, the same in x2, d=2, m=3
 truth_params = truth_model.init_params(jr.PRNGKey(123))
-truth_field = WPPMCovarianceField.from_params(model=truth_model, params=truth_params)
+truth_field = psy.WPPMCovarianceField.from_params(
+    model=truth_model, params=truth_params
+)
 
 ref_grid = jnp.linspace(-0.8, 0.8, _cfg["n_ref_grid"])  # (n_ref_grid,)
 # (n_ref, 2)
@@ -130,10 +123,10 @@ comparisons = jnp.clip(refs + deltas, -1.0, 1.0)  # (n_total, 2)
 
 stimuli = jnp.stack([refs, comparisons], axis=1)  # (n_total, K=2, d): ref, comparison
 ys, _ = task.simulate(truth_params, stimuli, truth_model, key=k_sim)  # (n_total,)
-data = TrialData(stimuli=stimuli, responses=ys)
+data = psy.TrialData(stimuli=stimuli, responses=ys)
 
-model = WPPM(
-    prior=Prior(
+model = psy.WPPM(
+    prior=psy.Prior(
         input_dim=INPUT_DIM,
         basis_degree=BASIS_DEGREE,
         extra_embedding_dims=EXTRA_DIMS,
@@ -141,13 +134,13 @@ model = WPPM(
         variance_scale=VARIANCE_SCALE,
     ),
     likelihood=task,
-    noise=GaussianNoise(),
+    noise=psy.GaussianNoise(),
     diag_term=DIAG_TERM,
 )
 print(f"[1/4] {n_total} trials simulated, mode {MODE}")
 
 # --8<-- [start:map]
-map_posterior = MAPOptimizer(
+map_posterior = psy.MAPOptimizer(
     steps=300, learning_rate=5e-5, momentum=0.9, show_progress=False
 ).fit(model=model, data=data, seed=0)
 # --8<-- [end:map]
@@ -165,7 +158,7 @@ def report(name, posterior, seconds):
 print("[3/4] Sampling")
 
 # --8<-- [start:mala]
-mala = BlackJAXSampler(
+mala = psy.BlackJAXSampler(
     algorithm=blackjax.mala,
     settings={"step_size": 3e-4},  # in prior-std units
     num_warmup=NUM_WARMUP,
@@ -180,7 +173,7 @@ mala_posterior = mala.fit(
 report("MALA", mala_posterior, time.perf_counter() - t0)
 
 # --8<-- [start:hmc]
-hmc = BlackJAXSampler(
+hmc = psy.BlackJAXSampler(
     blackjax.hmc,
     settings={"step_size": 0.005, "num_integration_steps": 10},
     num_warmup=NUM_WARMUP,
@@ -193,7 +186,7 @@ hmc_posterior = hmc.fit(model, data, init_params=map_posterior.params, seed=7)
 report("HMC", hmc_posterior, time.perf_counter() - t0)
 
 # --8<-- [start:random_walk]
-random_walk = BlackJAXSampler(
+random_walk = psy.BlackJAXSampler(
     blackjax.normal_random_walk,
     settings={"sigma": 0.1},  # proposal std, in prior-std units
     num_warmup=NUM_WARMUP,
