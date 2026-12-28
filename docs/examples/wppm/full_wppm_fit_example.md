@@ -1,7 +1,7 @@
 # Full WPPM fit (end-to-end): simulated 2D data
 
 This tutorial explains how to use the Wishart Psychophysical Process Model (WPPM) end to end:
-> You can treat this as a ``recipe'' for using the Wishart Psychophysical Process Model (WPPM) in your own project: build a model, initialize parameters, fit the model, and visualize fitted predicted thresholds.
+> You can treat this as a ``recipe'' for using the Wishart Psychophysical Process Model (WPPM) in your own project: build a model, initialize parameters, fit the model, and visualize the fitted covariance field.
 
 This tutorial explains the example that can be found and run
  [`full_wppm_fit_example.py`](https://github.com/flatironinstitute/psyphy/blob/main/docs/examples/wppm/full_wppm_fit_example.py) and exposes key code snippets.
@@ -36,7 +36,7 @@ num_steps = 2000
 
 ## What the Wishart Psychophysical Process Model (WPPM) is in a nutshell
 
-WPPM defines a *covariance matrix field* $\Sigma(x)$ over stimulus space (e.g. color represented in RGB). Intuitively, $\Sigma(x)$ describes the local noise/uncertainty ellipse around stimulus $x$ where stimuli within that ellipse will be perceived as identical to the human observer.
+WPPM defines a *covariance matrix field* $\Sigma(x)$ over stimulus space (e.g. color represented in RGB). Intuitively, $\Sigma(x)$ describes the observer's internal noise around stimulus $x$, and we draw it as its 1-standard-deviation ellipse. A comparison on that ellipse is picked out in the oddity task ca. 40% of the time (chance is 33%). So the threshold at 66.7% correct lies about 2.5 times further out.
 
 
 The model represents $\Sigma(x)$ as
