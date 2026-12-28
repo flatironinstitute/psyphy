@@ -1,8 +1,8 @@
 # Sampling the posterior with NUTS
 
-The [maximum a posteriori (MAP) tutorial](full_wppm_fit_example.md) gives one threshold
-ellipse per reference point. Here we get a distribution of ellipses instead. Tight clusters mean the data
-constrain the threshold ellipse and wide spread means they don't. A single MAP ellipse hides
+The [maximum a posteriori (MAP) tutorial](full_wppm_fit_example.md) gives one ellipse
+of the observer's internal noise $\Sigma(x)$ per reference point. Here we get a distribution of ellipses instead. Tight clusters mean the data
+constrain the ellipse and wide spread means they don't. A single MAP ellipse hides
 that difference. Crucially, adaptive trial placement depends on this uncertainty, because
 the next trial should go where the model is most uncertain.
 
@@ -17,7 +17,7 @@ the next trial should go where the model is most uncertain.
   <p><em>What we build in this tutorial. The axes are the two model dimensions, arbitrary up to
   an affine transformation of the input space (e.g., RGB). Each green dot is one of the 25 reference
   points at which the model is compared against the ground truth. Around each of them, black
-  is the true threshold contour, red is the posterior mean of the covariance field, \(\mathbb{E}[\Sigma(x)]\), and the
+  is the true noise ellipse, red is the posterior mean of the covariance field, \(\mathbb{E}[\Sigma(x)]\), and the
   200 faint blue contours are individual samples from the posterior. Built in <a href="#step-5-plotting-posterior-samples-and-credible-intervals">Step 5</a>.</em></p>
 </div>
 
@@ -29,7 +29,7 @@ The companion script is
 | 1–2 | simulate data, build the Wishart Process Psychophysical Model (WPPM) | a [`TrialData`](../../reference/data.md#psyphy.data.TrialData) and a model, as in the [MAP tutorial](full_wppm_fit_example.md) |
 | 3 | run a short MAP fit | a starting point near the posterior peak |
 | 4 | run the sampler, here the No-U-Turn Sampler (NUTS), via [BlackJAX](https://blackjax-devs.github.io/blackjax/) | an [`MCMCPosterior`](../../reference/posterior.md#psyphy.posterior.MCMCPosterior): thousands of plausible parameter arrays $W$ |
-| 5 | evaluate the covariance field for every sample | a distribution of threshold contours, and a credible band |
+| 5 | evaluate the covariance field for every sample | a distribution of noise ellipses, and a credible band |
 | next | check the chains with [ArviZ](https://python.arviz.org/) | evidence that the samples are representative of the posterior, see [Checking MCMC samples with ArviZ](mcmc_diagnostics.md) |
 
 ??? note "How to run the script"
@@ -138,8 +138,12 @@ ground-truth WPPM, so there is something to compare the fit against.
 --8<-- "docs/examples/wppm/nuts_inference_example.py:build_model"
 ```
 
-The model's output is a covariance *field* $\Sigma(x)$: a $2\times2$ covariance matrix at
-every point $x$ of the stimulus space, whose contour is the threshold contour we plot. Every
+The model's output is a covariance *field* $\Sigma(x)$: a $2\times2$ covariance matrix of the
+observer's internal noise at every point $x$ of the stimulus space. We plot its
+1-standard-deviation ellipse, the noise ellipse. It is not the threshold: for the oddity
+task the 66.7% contour is ca. 2.5 times larger, and
+[`WPPMPredictivePosterior`](../../reference/posterior.md#psyphy.posterior.WPPMPredictivePosterior)
+with `threshold_pred=True` computes it ([Fit your own data](fit_your_own_data.md#results)). Every
 $\Sigma$ below means this, evaluated at one reference point and one posterior sample unless
 said otherwise.
 
@@ -191,7 +195,7 @@ What comes back is an `MCMCPosterior`. We use 2 things on it:
 | [`WPPMCovarianceField`](../../reference/model.md#psyphy.model.WPPMCovarianceField)`(nuts_posterior)` | every stored sample as a covariance field, with `.mean(x)` for $\mathbb{E}[\Sigma(x)]$ and `.credible_band(x)` for a credible band. Pass `n_samples` and `key` for a random subset | Step 5, the contour ensemble, the red contours and the band |
 | `covariance_to_arviz(nuts_posterior, points)` | $\Sigma$ at chosen points for every sample, in ArviZ's format | [the diagnostics page](mcmc_diagnostics.md) |
 
-One sample is one complete covariance field, so one threshold contour at every reference
+One sample is one complete covariance field, so one noise ellipse at every reference
 point. `MCMCPosterior` and [`MAPPosterior`](../../reference/posterior.md#psyphy.posterior.MAPPosterior) share this interface, so code written for a MAP
 fit, [`WPPMPredictivePosterior`](../../reference/posterior.md#psyphy.posterior.WPPMPredictivePosterior) for instance, takes a NUTS fit unchanged.
 
@@ -209,7 +213,7 @@ fit, [`WPPMPredictivePosterior`](../../reference/posterior.md#psyphy.posterior.W
 ### Step 5: Plotting posterior samples and credible intervals
 
 Every sample is a complete covariance field, so the ensemble of samples is an ensemble of
-threshold contours. Built from `nuts_posterior` alone, the object holds every stored sample. Called at the reference
+noise ellipses. Built from `nuts_posterior` alone, the object holds every stored sample. Called at the reference
 points, it gives one $\Sigma$ per sample and point. We draw every k-th of them, so the
 plot shows `n_ensemble` contours from all chains.
 
@@ -235,13 +239,13 @@ docstring has the identity behind it.
 
 <div align="center">
   <img src="../plots/nuts_ellipses_uncertainty_full.jpg" width="560"/>
-  <p><em>Faint blue: one threshold contour per posterior sample, 200 of them. Red: the
+  <p><em>Faint blue: one noise ellipse per posterior sample, 200 of them. Red: the
   posterior mean $\mathbb{E}[\Sigma(x)]$. Black: ground truth. Green: the 25 reference
   points.</em></p>
 </div>
 
-One threshold contour per posterior sample, at every reference point. Tight clusters mean the
-data constrain the threshold, wide spread means they do not. This is the figure at the top
+One noise ellipse per posterior sample, at every reference point. Tight clusters mean the
+data constrain the covariance field there, wide spread means they do not. This is the figure at the top
 of the page, repeated here because it is what the snippet above produces.
 
 A cloud of contours is the full answer, but a paper reports an interval. psyphy computes
@@ -266,25 +270,24 @@ mean and the band all come from the same samples.
     were measured along and the `ci_prob` and `ci_kind` that produced them, so a figure
     caption can state which interval it draws.
 
-It works by writing each contour as a radius per direction, which is the discrimination
-threshold, the just noticeable difference, in that direction. That is a scalar, one number
-per sample, so quantiles over samples give an interval at each direction. Filling between them
+It works by writing each ellipse as its distance from the reference point in every
+direction, a radius per direction. That is a scalar, one number per sample, so quantiles over samples give an interval at each direction. Filling between them
 gives us the credible band.
 [`contour_radii`](../../reference/model.md#psyphy.model.contour_radii) computes those radii
 on their own, in any dimension, for anyone who wants a quantile psyphy does not offer. Its
 docstring has the formula and the derivation.
 
-```python title="Pointwise credible band on the threshold contour"
+```python title="Pointwise credible band on the noise ellipse"
 --8<-- "docs/examples/wppm/nuts_inference_example.py:credible_band"
 ```
 
 <div align="center">
   <img src="../plots/nuts_threshold_band_full.jpg" width="620"/>
-  <p><em>Pointwise 89% credible band on each threshold contour (blue fill), the posterior
+  <p><em>Pointwise 89% credible band on each noise ellipse (blue fill), the posterior
   median contour (blue line) and ground truth (black).</em></p>
 </div>
 
-The band is narrow where the data constrain the threshold and wide where they do not. A MAP
+The band is narrow where the data constrain the covariance field and wide where they do not. A MAP
 fit reports the same contours with no way to tell those two cases apart.
 
 ??? note "Nested bands: several levels in one call"

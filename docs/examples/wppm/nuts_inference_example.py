@@ -665,13 +665,13 @@ plt.tight_layout()
 save_ellipse_figure(fig, "nuts_ellipses_uncertainty")
 
 # ---------------------------------------------------------------------------
-# 5b. Pointwise credible band on the threshold contour
+# 5b. Pointwise credible band on the noise ellipse
 #
 # The ensemble figure above shows a cloud of contours. A cloud is not what gets
 # reported in a paper; an interval is. Writing each sample's contour as a radius
 # per direction turns the cloud into a quantile band.
 # ---------------------------------------------------------------------------
-print("[5b/7] Pointwise credible band on the threshold contours...")
+print("[5b/7] Pointwise credible band on the noise ellipses...")
 
 
 # --8<-- [start:credible_band]
@@ -720,7 +720,7 @@ ax.set_ylim(-1.1, 1.1)
 ax.set_xlabel("Model dimension 1")
 ax.set_ylabel("Model dimension 2")
 ax.set_title(
-    f"Pointwise {CI_PROB:.0%} credible band on the threshold contour\n"
+    f"Pointwise {CI_PROB:.0%} credible band on the noise ellipse\n"
     f"chains={NUM_CHAINS}, samples={NUM_SAMPLES}, MC_samples={MC_SAMPLES}"
 )
 ax.legend(loc="upper right", fontsize=8)
@@ -780,7 +780,7 @@ ax.set_aspect("equal")
 ax.set_xlabel("Model dimension 1")
 ax.set_ylabel("Model dimension 2")
 ax.set_title(
-    "Nested credible bands on one threshold contour\n"
+    "Nested credible bands on one noise ellipse\n"
     f"ci_prob=[0.5, 0.8, 0.95], {fields.n_samples} samples"
 )
 handles, labels = ax.get_legend_handles_labels()
