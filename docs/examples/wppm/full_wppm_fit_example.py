@@ -37,16 +37,7 @@ sys.path.insert(
 import jax.random as jr
 
 # --8<-- [start:imports]
-from psyphy.data import TrialData  # (batched trial container)
-from psyphy.inference import MAPOptimizer  # fitter
-from psyphy.model import (
-    WPPM,
-    GaussianNoise,
-    OddityTask,
-    OddityTaskConfig,
-    Prior,
-    WPPMCovarianceField,  # (fast (\Sigma) evaluation)
-)
+import psyphy as psy
 
 # --8<-- [end:imports]
 PLOTS_DIR = os.path.join(os.path.dirname(__file__), "plots")
@@ -157,10 +148,10 @@ bandwidth = 1e-2
 learning_rate = 5e-5
 num_steps = 2000
 
-task = OddityTask(
-    config=OddityTaskConfig(num_samples=int(MC_SAMPLES), bandwidth=float(bandwidth))
+task = psy.OddityTask(
+    config=psy.OddityTaskConfig(num_samples=int(MC_SAMPLES), bandwidth=float(bandwidth))
 )
-noise = GaussianNoise()
+noise = psy.GaussianNoise()
 # ---- "Truth" model (ground truth) ----
 # This is the synthetic observer we will:
 #   1) sample parameters from (truth_params)
@@ -169,13 +160,13 @@ noise = GaussianNoise()
 #
 
 # --8<-- [start:truth_model]
-task = OddityTask(
-    config=OddityTaskConfig(num_samples=int(MC_SAMPLES), bandwidth=float(bandwidth))
+task = psy.OddityTask(
+    config=psy.OddityTaskConfig(num_samples=int(MC_SAMPLES), bandwidth=float(bandwidth))
 )
-noise = GaussianNoise()
+noise = psy.GaussianNoise()
 
 # Set all Wishart process hyperparameters in Prior
-truth_prior = Prior(
+truth_prior = psy.Prior(
     input_dim=input_dim,  # (2D)
     basis_degree=basis_degree,  # (5)
     extra_embedding_dims=extra_dims,  # (1)
@@ -183,7 +174,7 @@ truth_prior = Prior(
     variance_scale=variance_scale,  # how big covariance matrices
     # are before fitting
 )
-truth_model = WPPM(
+truth_model = psy.WPPM(
     prior=truth_prior,
     likelihood=task,  # oddity task ("pick the odd-one out among 3 stimuli")
     noise=noise,  # (Gaussian noise)
@@ -232,7 +223,9 @@ num_trials_total = int(refs.shape[0])
 
 # Evaluate Σ(ref) in batch using the psyphy covariance-field wrapper.
 # 1 sample
-truth_field = WPPMCovarianceField.from_params(model=truth_model, params=truth_params)
+truth_field = psy.WPPMCovarianceField.from_params(
+    model=truth_model, params=truth_params
+)
 Sigmas_ref = truth_field(refs)[0]  # (N, 2, 2), [0] picks the 1 parameter set
 
 # Sample unit directions on the circle.
@@ -275,7 +268,7 @@ p_correct = prob_params[0]
 #   because the oddity trial is assumed to be (ref, ref, comparison)
 #
 # --8<-- [start:data]
-data = TrialData(stimuli=stimuli, responses=ys)
+data = psy.TrialData(stimuli=stimuli, responses=ys)
 # --8<-- [end:data]
 
 # --8<-- [end:simulate_data]
@@ -284,7 +277,7 @@ data = TrialData(stimuli=stimuli, responses=ys)
 
 print("[2/5] Building model and optimizer...")
 # --8<-- [start:build_model]
-prior = Prior(
+prior = psy.Prior(
     input_dim=input_dim,  # (2D)
     basis_degree=basis_degree,  # 5
     extra_embedding_dims=extra_dims,  # 1
@@ -292,7 +285,7 @@ prior = Prior(
     variance_scale=variance_scale,  # how big covariance matrices
     # are before fitting
 )
-model = WPPM(
+model = psy.WPPM(
     prior=prior,
     likelihood=task,
     noise=noise,  # Gaussian
@@ -305,7 +298,7 @@ model = WPPM(
 # --8<-- [start:prior]
 # Initialize at prior sample
 init_params = model.init_params(jax.random.PRNGKey(42))  # {"W": (5, 5, 2, 3)}
-init_field = WPPMCovarianceField.from_params(model, init_params)  # 1 sample
+init_field = psy.WPPMCovarianceField.from_params(model, init_params)  # 1 sample
 # Prior over covariance field
 covs_prior = init_field(ref_points)[0]  # (25, 2, 2) for the 1 parameter set
 # --8<-- [end:prior]
@@ -320,7 +313,7 @@ steps = num_steps
 lr = learning_rate
 momentum = 0.9
 # --8<-- [start:fit_map]
-map_optimizer = MAPOptimizer(
+map_optimizer = psy.MAPOptimizer(
     steps=steps, learning_rate=lr, momentum=momentum, track_history=True, log_every=1
 )
 
@@ -379,10 +372,10 @@ centers = jnp.stack(jnp.meshgrid(grid_x, grid_y), axis=-1).reshape(-1, 2)
 #   - It uses a vmapped + jitted batch path internally, which is typically faster
 #     than a Python loop and stays efficient when you evaluate many points.
 
-truth_field = WPPMCovarianceField.from_params(truth_model, truth_params)  # 1 sample
+truth_field = psy.WPPMCovarianceField.from_params(truth_model, truth_params)  # 1 sample
 
 # --8<-- [start:cov_fields]
-map_field = WPPMCovarianceField(posterior=map_posterior)  # 1 sample, W_MAP
+map_field = psy.WPPMCovarianceField(posterior=map_posterior)  # 1 sample, W_MAP
 # evaluate any covariance field object like this at either a single point
 # or a batch of points
 covs_map = map_field(ref_points)[0]  # (n_ref_points, 2, 2), the fitted covariances
@@ -487,7 +480,9 @@ fig.savefig(
 # the covariance field before seeing any data.
 print("[4b/5] Plotting prior-only covariance field (fresh prior draw) ...")
 prior_only_params = model.init_params(jax.random.PRNGKey(7))  # {"W": (5, 5, 2, 3)}
-prior_only_field = WPPMCovarianceField.from_params(model, prior_only_params)  # 1 sample
+prior_only_field = psy.WPPMCovarianceField.from_params(
+    model, prior_only_params
+)  # 1 sample
 
 prior_covs = prior_only_field(ref_points)[0]  # (n_ref_points, 2, 2)
 prior_segments, prior_valid = _ellipse_segments_from_covs(

@@ -123,22 +123,10 @@ if not os.environ.get("DISPLAY") and os.name != "nt":
     matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
+import psyphy as psy  # noqa: E402
+
 # --8<-- [start:imports]
 from psyphy.data.published import hong2025  # noqa: E402
-from psyphy.inference import MAPOptimizer  # noqa: E402
-from psyphy.model import (  # noqa: E402
-    WPPM,
-    FastOddityTask,
-    GaussianNoise,
-    Prior,
-    WPPMCovarianceField,
-)
-from psyphy.posterior import (  # noqa: E402
-    MAPPosterior,
-    ThresholdConfig,
-    WPPMPredictivePosterior,
-)
-from psyphy.viz import auto_scale, plot_ellipses  # noqa: E402
 
 # --8<-- [end:imports]
 
@@ -176,10 +164,10 @@ MODES = {
 # --8<-- [start:threshold_settings]
 THRESHOLD_SETTINGS = {
     "paper": {
-        "config": ThresholdConfig(n_theta=16, n_length=1000),
+        "config": psy.ThresholdConfig(n_theta=16, n_length=1000),
     },
     "fast": {
-        "config": ThresholdConfig(n_theta=16, n_length=300),
+        "config": psy.ThresholdConfig(n_theta=16, n_length=300),
     },
 }
 # --8<-- [end:threshold_settings]
@@ -320,7 +308,7 @@ def plot_comparison(coords, Sigma_fit, Sigma_ref, out_path, title, scale, subjec
     for the threshold figures so the two cannot be mistaken for each other.
     """
     fig, ax = plt.subplots(figsize=(6, 6), dpi=150)
-    plot_ellipses(
+    psy.plot_ellipses(
         centers=coords,
         covs=[Sigma_ref, Sigma_fit],
         ax=ax,
@@ -383,7 +371,7 @@ def plot_threshold_figure(
     # Published contours underneath as a dashed outline, ours on top colored by
     # stimulus. One scale for both, so the comparison stays honest.
     # --8<-- [start:plot_call]
-    plot_ellipses(
+    psy.plot_ellipses(
         coords,
         [Sigma_published, Sigma_psyphy],
         ax=ax,
@@ -443,7 +431,7 @@ def stage1_exact_check(paths: dict[str, Path]) -> None:
     coords, sigma_published = hong2025.load_sigma_table(path=paths["noise_ellipses"])
 
     model = hong2025.build_paper_model(mc_samples=1)  # MC unused: no likelihood here
-    field = WPPMCovarianceField.from_params(model=model, params={"W": W_org})
+    field = psy.WPPMCovarianceField.from_params(model=model, params={"W": W_org})
     sigma_psyphy = np.asarray(field(jnp.asarray(coords))[0])  # (n_points, 2, 2), 1 set
 
     max_abs = float(np.abs(sigma_psyphy - sigma_published).max())
@@ -468,13 +456,13 @@ def stage2_thresholds(paths: dict[str, Path], thr: dict, subject: int) -> None:
     # (49, 2), (49, 2, 2)
     coords, thres_published = hong2025.load_sigma_table(paths["thres_ellipses"])
     model = build_fast_model()
-    posterior = MAPPosterior(params={"W": W_org}, model=model)
+    posterior = psy.MAPPosterior(params={"W": W_org}, model=model)
 
     # --8<-- [start:thresholds]
     # Posterior Predictive: given what we believe about W, what do we predict
     # at these points? In threshold mode: how far a comparison must move from
     # each reference to be noticed 2/3 of the time.
-    predictive = WPPMPredictivePosterior(
+    predictive = psy.WPPMPredictivePosterior(
         posterior,
         jnp.asarray(coords),  # reference points only; the search finds comparisons
         n_samples=1,  # a point estimate has only one draw
@@ -509,7 +497,7 @@ def stage2_thresholds(paths: dict[str, Path], thr: dict, subject: int) -> None:
         thres_psyphy,
         thres_published,
         PLOTS_DIR / "hong2025_fast_neural_thresholds.png",
-        scale=auto_scale(centers=coords, covs=thres_published),
+        scale=psy.auto_scale(centers=coords, covs=thres_published),
         M=M,
         subject=subject,
     )
@@ -524,7 +512,7 @@ def _plot_noise_comparison(coords, Sigma_fit, Sigma_ref, mode, subject, subtitle
         PLOTS_DIR / f"hong2025_fast_neural_{mode}_ellipses.png",
         f"Σ_noise(x) — psyphy MAP refit vs Hong et al. 2025 — "
         f"{_subject_tag(subject)}\n {subtitle}",
-        scale=auto_scale(coords, Sigma_ref),
+        scale=psy.auto_scale(coords, Sigma_ref),
         subject=subject,
     )
 
@@ -550,10 +538,10 @@ def stage3_figure_from_fit(
     model = hong2025.build_paper_model(mc_samples=1)  # MC unused: no likelihood
     # [0]: the 1 parameter set -> (n_points, 2, 2)
     Sigma_ref = np.asarray(
-        WPPMCovarianceField.from_params(model, {"W": W_org})(jnp.asarray(coords))[0]
+        psy.WPPMCovarianceField.from_params(model, {"W": W_org})(jnp.asarray(coords))[0]
     )
     Sigma_fit = np.asarray(
-        WPPMCovarianceField.from_params(model, {"W": W_fit})(jnp.asarray(coords))[0]
+        psy.WPPMCovarianceField.from_params(model, {"W": W_fit})(jnp.asarray(coords))[0]
     )
 
     for key, value in compare_fields(Sigma_fit, Sigma_ref).items():
@@ -573,7 +561,7 @@ def stage3_figure_from_fit(
     )
 
 
-def build_fast_model() -> WPPM:
+def build_fast_model() -> psy.WPPM:
     """Build the paper's WPPM with the fast likelihood instead of Monte Carlo.
 
     Same prior, noise and ``diag_term`` as ``hong2025.build_paper_model``, all
@@ -581,17 +569,17 @@ def build_fast_model() -> WPPM:
     16x2 network weights.
     """
     hp = hong2025.PAPER_HYPERPARAMS
-    prior = Prior(
+    prior = psy.Prior(
         input_dim=hp["input_dim"],
         basis_degree=hp["basis_degree"],
         extra_embedding_dims=hp["extra_dims"],
         variance_scale=hp["variance_scale"],
         decay_rate=hp["decay_rate"],
     )
-    return WPPM(
+    return psy.WPPM(
         prior=prior,
-        likelihood=FastOddityTask(),
-        noise=GaussianNoise(),
+        likelihood=psy.FastOddityTask(),
+        noise=psy.GaussianNoise(),
         diag_term=hp["diag_term"],
     )
 
@@ -617,7 +605,7 @@ def stage3_refit(
     # --8<-- [start:fit]
     # Stages 2 to 5 all use FastOddityTask (no Monte Carlo).
     model = build_fast_model()
-    optimizer = MAPOptimizer(
+    optimizer = psy.MAPOptimizer(
         steps=cfg["steps"],  # number of gradient steps per restart
         learning_rate=hong2025.PAPER_HYPERPARAMS["learning_rate"],  # 1e-4, step size
         momentum=hong2025.PAPER_HYPERPARAMS["momentum"],  # 0.2, `heavy-ball` momentum
@@ -678,10 +666,10 @@ def stage3_refit(
 
     # [0]: the 1 parameter set -> (n_points, 2, 2)
     Sigma_ref = np.asarray(
-        WPPMCovarianceField.from_params(model, {"W": W_org})(jnp.asarray(coords))[0]
+        psy.WPPMCovarianceField.from_params(model, {"W": W_org})(jnp.asarray(coords))[0]
     )
     Sigma_fit = np.asarray(
-        WPPMCovarianceField.from_params(model, params)(jnp.asarray(coords))[0]
+        psy.WPPMCovarianceField.from_params(model, params)(jnp.asarray(coords))[0]
     )
     metrics = compare_fields(Sigma_fit, Sigma_ref)
     # --8<-- [end:compare]
@@ -747,8 +735,8 @@ def stage4_end_to_end(
     # The only line that differs from stage 2: the weights are ours.
     W_fit = jnp.asarray(np.load(fit_path)["W"])  # (5, 5, 2, 3)
 
-    predictive = WPPMPredictivePosterior(
-        MAPPosterior(model, {"W": W_fit}),  # <- before we passed W_org here
+    predictive = psy.WPPMPredictivePosterior(
+        psy.MAPPosterior(model, {"W": W_fit}),  # <- before we passed W_org here
         jnp.asarray(coords),
         n_samples=1,
         threshold_pred=True,
@@ -780,7 +768,7 @@ def stage4_end_to_end(
         PLOTS_DIR / f"hong2025_fast_neural_{mode}_thresholds_end_to_end.png",
         # One scale for both fields, from the published one, exactly as stage 2
         # does -- otherwise the two figures on the page are not comparable.
-        scale=auto_scale(coords, thres_published),
+        scale=psy.auto_scale(coords, thres_published),
         M=M,
         title=(
             " 66.7%-correct discrimination thresholds, end to end\n"
@@ -873,8 +861,8 @@ def stage5_bootstrap_envelope(
     W_fit = jnp.asarray(np.load(fit_path)["W"])  # (5, 5, 2, 3)
     model = build_fast_model()
     thres_fit = np.asarray(  # (49, 2, 2)
-        WPPMPredictivePosterior(
-            MAPPosterior(model, {"W": W_fit}),
+        psy.WPPMPredictivePosterior(
+            psy.MAPPosterior(model, {"W": W_fit}),
             jnp.asarray(coords),
             n_samples=1,
             threshold_pred=True,
@@ -919,7 +907,7 @@ def stage5_bootstrap_envelope(
 
     M = _load_calibration()
     colors, fallback_note = _stimulus_colors(coords, M)
-    scale = auto_scale(coords, thres_published)
+    scale = psy.auto_scale(coords, thres_published)
     # --8<-- [start:envelope_plot]
     fig, ax = plt.subplots(figsize=(6.5, 6.5), dpi=150)
 
@@ -927,7 +915,7 @@ def stage5_bootstrap_envelope(
     # stack of shape (n_fields, n_points, 2, 2). thin and nearly transparent so
     # they read as a band rather than distinguishable curves, and labelled
     # once rather than n_field times
-    plot_ellipses(
+    psy.plot_ellipses(
         coords,
         boots,
         ax=ax,
@@ -939,7 +927,7 @@ def stage5_bootstrap_envelope(
         + [None] * (len(boots) - 1),
     )
     # Layer 2: the same convention for plotting as every other figure before
-    plot_ellipses(
+    psy.plot_ellipses(
         coords,
         [thres_published, thres_fit],
         ax=ax,

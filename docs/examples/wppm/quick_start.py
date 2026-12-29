@@ -34,17 +34,7 @@ sys.path.insert(
 )
 
 # --8<-- [start:imports]
-from psyphy.data import TrialData  # batched trial container
-from psyphy.inference import MAPOptimizer  # fitter
-from psyphy.model import (
-    WPPM,
-    GaussianNoise,
-    OddityTask,
-    OddityTaskConfig,
-    Prior,
-    WPPMCovarianceField,  # fast Σ(x) evaluation
-)
-from psyphy.viz import plot_ellipses  # covariance-ellipse plotting
+import psyphy as psy
 
 # --8<-- [end:imports]
 
@@ -106,12 +96,12 @@ learning_rate = 1e-4  # full example: 5e-5. The smaller the lr, the more steps
 print("[1/5] Setting up ground-truth WPPM and simulating data...")
 
 # --8<-- [start:truth_model]
-task = OddityTask(config=OddityTaskConfig(num_samples=int(MC_SAMPLES)))
-noise = GaussianNoise()
+task = psy.OddityTask(config=psy.OddityTaskConfig(num_samples=int(MC_SAMPLES)))
+noise = psy.GaussianNoise()
 
 # Set all Wishart process hyperparameters in Prior
-truth_prior = Prior()
-truth_model = WPPM(
+truth_prior = psy.Prior()
+truth_model = psy.WPPM(
     prior=truth_prior,
     likelihood=task,
     noise=noise,
@@ -138,7 +128,9 @@ refs = jnp.repeat(ref_point, repeats=NUM_TRIALS, axis=0)  # (NUM_TRIALS, 2)
 
 # Evaluate Σ at the reference point.
 # 1 sample
-truth_field = WPPMCovarianceField.from_params(model=truth_model, params=truth_params)
+truth_field = psy.WPPMCovarianceField.from_params(
+    model=truth_model, params=truth_params
+)
 Sigmas_ref = truth_field(refs)[0]  # (NUM_TRIALS, 2, 2), [0] picks the 1 parameter set
 
 # Sample unit directions and build covariance-scaled probe displacements.
@@ -167,7 +159,7 @@ p_correct = prob_params[0]
 # --8<-- [end:simulate_data]
 
 # --8<-- [start:data]
-data = TrialData(stimuli=stimuli, responses=ys)  # contains 2 JAX arrays
+data = psy.TrialData(stimuli=stimuli, responses=ys)  # contains 2 JAX arrays
 # --8<-- [end:data]
 
 
@@ -183,9 +175,9 @@ print(
 print("[2/5] Building model and optimizer...")
 
 # --8<-- [start:build_model]
-prior = Prior()
+prior = psy.Prior()
 
-model = WPPM(
+model = psy.WPPM(
     prior=prior,
     likelihood=task,
     noise=noise,  # we use the same Gaussian noise as for the ground truth
@@ -196,7 +188,7 @@ model = WPPM(
 # Initialize parameters at a sample from the prior
 # intitialize with a draw from the prior, {"W": (5, 5, 2, 3)}
 init_params = model.init_params(jax.random.PRNGKey(42))
-prior_field = WPPMCovarianceField.from_params(model, init_params)  # 1 sample
+prior_field = psy.WPPMCovarianceField.from_params(model, init_params)  # 1 sample
 # Evaluate prior covariance at the reference point
 covs_prior = prior_field(ref_point)[0]  # (n_points=1, 2, 2) for the 1 parameter set
 # --8<-- [end:prior]
@@ -209,7 +201,7 @@ print(f"  shape of covs_prior: {covs_prior.shape}")
 print("[3/5] Fitting via MAPOptimizer ...")
 
 # --8<-- [start:fit_map]
-inference = MAPOptimizer(
+inference = psy.MAPOptimizer(
     steps=NUM_STEPS,
     learning_rate=learning_rate,
     track_history=True,
@@ -220,7 +212,7 @@ map_estimate = inference.fit(model=model, data=data, init_params=init_params, se
 # Protocol: ParameterPosterior, here point estimate
 
 # optional: for visualization:
-map_cov_field = WPPMCovarianceField(posterior=map_estimate)
+map_cov_field = psy.WPPMCovarianceField(posterior=map_estimate)
 # 1 parameter set, so map_cov_field.n_samples == 1
 # --8<-- [end:fit_map]
 
@@ -246,7 +238,7 @@ fig, ax = plt.subplots(figsize=(6, 6))
 # reference points -- it needs at least two centers to measure their spacing --
 # and there is only one here. At this model's scale the ellipses are readable
 # unmagnified anyway, which also means the figure can be read for absolute size.
-plot_ellipses(
+psy.plot_ellipses(
     centers=ref_point,
     covs=[covs_truth, covs_prior, covs_map],
     ax=ax,

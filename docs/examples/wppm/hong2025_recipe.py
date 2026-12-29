@@ -25,12 +25,8 @@ jax.config.update("jax_enable_x64", True)  # the authors used float64
 
 import jax.numpy as jnp  # noqa: E402
 
+import psyphy as psy  # noqa: E402
 from psyphy.data.published import hong2025  # noqa: E402
-from psyphy.posterior import (  # noqa: E402
-    MAPPosterior,
-    ThresholdConfig,
-    WPPMPredictivePosterior,
-)
 
 paths = hong2025.fetch(subject=1)  # download from OSF
 W = hong2025.load_reference_W(path=paths["weights"])  # the paper's fitted weights
@@ -41,14 +37,14 @@ coords, published = hong2025.load_sigma_table(path=paths["thres_ellipses"])
 model = hong2025.build_paper_model(mc_samples=2000)
 
 # Parameter posterior: which W do we believe?
-posterior = MAPPosterior(params={"W": W}, model=model)
+posterior = psy.MAPPosterior(params={"W": W}, model=model)
 
 # Search settings: how carefully to look for each threshold
 # These are the paper's own: 16 directions, 1000 distances along each
-config = ThresholdConfig(n_theta=16, n_length=1000)
+config = psy.ThresholdConfig(n_theta=16, n_length=1000)
 
 # Predictive posterior: given what we believe about W, what do we predict here?
-thresholds = WPPMPredictivePosterior(
+thresholds = psy.WPPMPredictivePosterior(
     posterior,
     jnp.asarray(coords),  # reference points only
     n_samples=1,
@@ -71,7 +67,7 @@ if __name__ == "__main__":
     if "--quick" in sys.argv:
         #  three reference points, so the path can be checked in
         # seconds rather than minutes.
-        thresholds = WPPMPredictivePosterior(
+        thresholds = psy.WPPMPredictivePosterior(
             posterior,
             jnp.asarray(coords[:3]),
             n_samples=1,

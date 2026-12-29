@@ -183,19 +183,18 @@ The same field, before and after a MAP fit, drawn with
 [`plot_ellipses`](../../reference/viz.md#psyphy.viz.ellipses.plot_ellipses):
 
 ```python
-from psyphy.inference import MAPOptimizer
-from psyphy.viz import plot_ellipses
+import psyphy as psy
 
-model = WPPM(prior=Prior(input_dim=2, basis_degree=4), likelihood=OddityTask(), noise=GaussianNoise())
+model = psy.WPPM(prior=psy.Prior(input_dim=2, basis_degree=4), likelihood=psy.OddityTask(), noise=psy.GaussianNoise())
 
 # the prior, before any data
-prior_field = WPPMCovarianceField.from_prior(model, n_samples=1, key=jr.PRNGKey(0))
-plot_ellipses(grid_points, prior_field(grid_points), scale="auto")  # (1, n, 2, 2): 1 field
+prior_field = psy.WPPMCovarianceField.from_prior(model, n_samples=1, key=jr.PRNGKey(0))
+psy.plot_ellipses(grid_points, prior_field(grid_points), scale="auto")  # (1, n, 2, 2): 1 field
 
 # fit, then the fitted field
-map_posterior = MAPOptimizer(steps=500).fit(model, data)
-fitted_field = WPPMCovarianceField(map_posterior)
-plot_ellipses(grid_points, fitted_field(grid_points), scale="auto")
+map_posterior = psy.MAPOptimizer(steps=500).fit(model, data)
+fitted_field = psy.WPPMCovarianceField(map_posterior)
+psy.plot_ellipses(grid_points, fitted_field(grid_points), scale="auto")
 ```
 
 ---

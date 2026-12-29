@@ -42,13 +42,7 @@ sys.path.insert(
 )
 
 # --8<-- [start:imports]
-from psyphy.model import (
-    WPPM,
-    GaussianNoise,
-    OddityTask,
-    Prior,
-    WPPMCovarianceField,  # (fast (\Sigma) evaluation)
-)
+import psyphy as psy
 
 # --8<-- [end:imports]
 
@@ -148,7 +142,7 @@ def plot_ellipse_at_point(
 
 
 def plot_ellipse_field(
-    field: WPPMCovarianceField,
+    field: psy.WPPMCovarianceField,
     grid_points: jnp.ndarray,
     scale: float = 0.05,
     save_path: str | None = None,
@@ -208,19 +202,19 @@ print("=" * 70)
 
 # --8<-- [start:single_point]
 # Create Wishart model
-model = WPPM(
-    prior=Prior(input_dim=2, basis_degree=4, variance_scale=0.03, decay_rate=0.3),
+model = psy.WPPM(
+    prior=psy.Prior(input_dim=2, basis_degree=4, variance_scale=0.03, decay_rate=0.3),
     # ^note that model inherits basis_degree from prior.
     # basis_degree=4 gives Wishart mode with 5x5 basis functions
-    likelihood=OddityTask(),
-    noise=GaussianNoise(),
+    likelihood=psy.OddityTask(),
+    noise=psy.GaussianNoise(),
     diag_term=1e-3,
 )
 
 # Sample covariance field from prior
 key = jr.PRNGKey(42)
 # 1 sample, W (5, 5, 2, 3)
-field = WPPMCovarianceField.from_prior(model=model, n_samples=1, key=key)
+field = psy.WPPMCovarianceField.from_prior(model=model, n_samples=1, key=key)
 
 # Evaluate at a single reference point
 x_ref = jnp.array([0.5, 0.5])  # (d=2,), one stimulus location
@@ -313,7 +307,7 @@ print("\n[3.1] Creating new covariance field from different prior sample...")
 key_custom = jr.PRNGKey(999)
 # {"W": (5, 5, 2, 3)}: degree 0 to 4, d=2, m=3
 custom_params = model.init_params(key_custom)
-custom_field = WPPMCovarianceField.from_params(model=model, params=custom_params)
+custom_field = psy.WPPMCovarianceField.from_params(model=model, params=custom_params)
 # Evaluate at center point
 x_center = jnp.array([0.5, 0.5])  # (d=2,)
 Sigma_custom = custom_field(x_center)[0]  # (2, 2), the 1 parameter set

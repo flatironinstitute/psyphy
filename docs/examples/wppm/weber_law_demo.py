@@ -94,10 +94,7 @@ sys.path.insert(
 )
 
 # --8<-- [start:imports]
-from psyphy.data import TrialData
-from psyphy.inference import MAPOptimizer
-from psyphy.model import WPPM, GaussianNoise, OddityTask, Prior, WPPMCovarianceField
-from psyphy.model.likelihood import OddityTaskConfig
+import psyphy as psy
 
 # --8<-- [end:imports]
 
@@ -173,7 +170,7 @@ class WeberGroundTruth:
         self.diag_term = (
             DIAG_TERM  # same jitter as the fitted WPPM (see DIAG_TERM constant).
         )
-        self.noise = GaussianNoise()
+        self.noise = psy.GaussianNoise()
         self.basis_degree = BASIS_DEGREE  # required by OddityTask._simulate_trial_mc
 
     def _compute_sqrt(self, _params, x: jnp.ndarray) -> jnp.ndarray:
@@ -241,7 +238,7 @@ print("[1/5] Simulating oddity-task data from WeberGroundTruth ...")
 
 # --8<-- [start:simulate]
 weber_gt = WeberGroundTruth(k=K_WEBER)
-task = OddityTask(config=OddityTaskConfig(num_samples=MC_SAMPLES))
+task = psy.OddityTask(config=psy.OddityTaskConfig(num_samples=MC_SAMPLES))
 
 key = jr.PRNGKey(0)
 key_refs, key_radii, key_sim = jr.split(key, 3)
@@ -273,7 +270,9 @@ responses, prob_params = task.simulate(
     params=None, stimuli=stimuli, model=weber_gt, key=key_sim
 )  # responses (N,) 0 or 1
 p_correct_sim = prob_params[0]  # (N,); simulate returns (responses, (p_correct, ...))
-data = TrialData(stimuli=stimuli, responses=responses, stimulus_names=("ref", "comp"))
+data = psy.TrialData(
+    stimuli=stimuli, responses=responses, stimulus_names=("ref", "comp")
+)
 # --8<-- [end:simulate]
 
 print(
@@ -289,19 +288,19 @@ print("[2/5] Fitting 1D WPPM via MAPOptimizer ...")
 
 # --8<-- [start:fit]
 # extra_embedding_dims=0 so U(x) is 1x1, as in WeberGroundTruth
-prior = Prior(input_dim=1, basis_degree=BASIS_DEGREE_FIT, extra_embedding_dims=0)
-model = WPPM(
+prior = psy.Prior(input_dim=1, basis_degree=BASIS_DEGREE_FIT, extra_embedding_dims=0)
+model = psy.WPPM(
     # 1D in put stimuli
     prior=prior,
     likelihood=task,  # 3-AFC odd-one out
-    noise=GaussianNoise(),
+    noise=psy.GaussianNoise(),
     diag_term=DIAG_TERM,  # matches WeberGroundTruth for a fair comparison
 )
 
 # {"W": (4, 1, 1)}: degree 0 to 3, d=1, m=1
 init_params = model.init_params(jr.PRNGKey(1))
 
-optimizer = MAPOptimizer(
+optimizer = psy.MAPOptimizer(
     steps=NUM_STEPS,
     learning_rate=LEARNING_RATE,
     track_history=True,
@@ -326,7 +325,7 @@ s_grid = jnp.linspace(S_MIN, S_MAX_REF, 300)  # physical, reference range, (300,
 x_grid = to_norm(s_grid)[:, None]  # normalized, shape (300, 1)
 
 # Bind fitted parameters to the model: creates a callable x -> Sigma(x).
-fitted_cov_fn = WPPMCovarianceField(posterior=map_posterior)
+fitted_cov_fn = psy.WPPMCovarianceField(posterior=map_posterior)
 variances = fitted_cov_fn(x_grid)[0]  # (300, 1, 1); [0] drops the 1-sample axis
 # [:, 0, 0] extracts the scalar Sigma(s) at each grid point, (300,)
 # Without the [0] above, [:, 0, 0] on (1, 300, 1, 1) gives (1, 1), Sigma at the first
@@ -387,7 +386,7 @@ psi_log = _norm01(psi_log)
 # Use 500 MC samples for smooth curves (evaluation only, not fitting)
 key_psych = jr.PRNGKey(42)
 n_delta = 80
-task_smooth = OddityTask(config=OddityTaskConfig(num_samples=500))
+task_smooth = psy.OddityTask(config=psy.OddityTaskConfig(num_samples=500))
 psych_data = {}
 
 for s_ref in PSYCH_LEVELS_PHYS:
@@ -792,14 +791,14 @@ if RUN_BASIS_SWEEP:
 
     # --8<-- [start:basis_sweep]
     # A lighter MC task keeps the repeated refits tractable.
-    task_sweep = OddityTask(config=OddityTaskConfig(num_samples=400))
+    task_sweep = psy.OddityTask(config=psy.OddityTaskConfig(num_samples=400))
 
     n_test = N_TRIALS // 5
     perm = np.asarray(jr.permutation(jr.PRNGKey(7), N_TRIALS))  # (N,) trial indices
     test_idx, train_idx = perm[:n_test], perm[n_test:]  # (n_test,) and (N - n_test,)
 
     def _subset(idx):
-        return TrialData(
+        return psy.TrialData(
             stimuli=stimuli[idx],
             responses=responses[idx],
             stimulus_names=("ref", "comp"),
@@ -810,14 +809,14 @@ if RUN_BASIS_SWEEP:
     sweep_degrees = [0, 1, 2, 3]
     heldout_ll_per_trial = []
     for degree in sweep_degrees:
-        prior_d = Prior(input_dim=1, basis_degree=degree, extra_embedding_dims=0)
-        model_d = WPPM(
+        prior_d = psy.Prior(input_dim=1, basis_degree=degree, extra_embedding_dims=0)
+        model_d = psy.WPPM(
             prior=prior_d,
             likelihood=task_sweep,
-            noise=GaussianNoise(),
+            noise=psy.GaussianNoise(),
             diag_term=DIAG_TERM,
         )
-        opt_d = MAPOptimizer(
+        opt_d = psy.MAPOptimizer(
             steps=NUM_STEPS, learning_rate=LEARNING_RATE, track_history=False
         )
         post_d = opt_d.fit(

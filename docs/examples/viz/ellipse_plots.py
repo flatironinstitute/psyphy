@@ -28,7 +28,7 @@ if not os.environ.get("DISPLAY") and os.name != "nt":
 import matplotlib.pyplot as plt  # noqa: E402
 
 # --8<-- [start:imports]
-from psyphy.viz import plot_ellipses  # noqa: E402
+import psyphy as psy  # noqa: E402
 
 # --8<-- [end:imports]
 
@@ -73,7 +73,7 @@ def main() -> int:
     # One field. The default scale=1.0 draws true size. ellipses are small
     # relative to the grid.
     fig, ax = plt.subplots(figsize=(5, 5), dpi=150)
-    plot_ellipses(centers=centers, covs=covs, ax=ax, colors="C0", show_centers=True)
+    psy.plot_ellipses(centers=centers, covs=covs, ax=ax, colors="C0", show_centers=True)
     # --8<-- [end:single]
     ax.set_title("One field, true size (scale=1.0)", fontsize=9)
     ax.grid(True, alpha=0.2)
@@ -84,7 +84,7 @@ def main() -> int:
     # factor so the figure can report it. Both fields share that one factor.
     inflated = covs * 1.6**2  # 1.6x larger radii
     fig, ax = plt.subplots(figsize=(5, 5), dpi=150)
-    ax, scale = plot_ellipses(
+    ax, scale = psy.plot_ellipses(
         centers,
         [covs, inflated],
         ax=ax,
@@ -104,7 +104,7 @@ def main() -> int:
     # sample. This is what posterior draws would look like.
     samples = covs[None] * RNG.normal(1.0, 0.12, size=(12, len(centers), 1, 1)) ** 2
     fig, ax = plt.subplots(figsize=(5, 5), dpi=150)
-    plot_ellipses(centers, samples, ax=ax, scale="auto", colors="C3", alpha=0.25)
+    psy.plot_ellipses(centers, samples, ax=ax, scale="auto", colors="C3", alpha=0.25)
     # --8<-- [end:samples]
     ax.set_title("12 draws of one field (alpha=0.25)", fontsize=9)
     ax.grid(True, alpha=0.2)

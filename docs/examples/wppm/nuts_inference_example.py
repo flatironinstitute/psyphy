@@ -70,20 +70,7 @@ sys.path.insert(
 )
 
 # --8<-- [start:imports]
-from psyphy.data import TrialData
-from psyphy.inference import MAPOptimizer, NUTSSampler
-from psyphy.model import (
-    WPPM,
-    GaussianNoise,
-    OddityTask,
-    OddityTaskConfig,
-    Prior,
-    WPPMCovarianceField,
-    contour_radii,
-    covariance_to_arviz,
-)
-from psyphy.posterior import MAPPosterior, MCMCPosterior
-from psyphy.viz import plot_ellipses
+import psyphy as psy
 
 # --8<-- [end:imports]
 
@@ -364,8 +351,8 @@ def load_fit(model, ref_points, truth_params):
         if k.startswith("stat_")
     }
     return (
-        MAPPosterior(params={"W": jnp.asarray(blob["map_W"])}, model=model),
-        MCMCPosterior(
+        psy.MAPPosterior(params={"W": jnp.asarray(blob["map_W"])}, model=model),
+        psy.MCMCPosterior(
             model=model,
             samples={"W": jnp.asarray(blob["draws_W"])},
             sampler_stats=stats,
@@ -378,17 +365,19 @@ def load_fit(model, ref_points, truth_params):
 # ---------------------------------------------------------------------------
 print("[1/7] Setting up ground-truth WPPM and simulating data...")
 
-task = OddityTask(config=OddityTaskConfig(num_samples=MC_SAMPLES, bandwidth=BANDWIDTH))
-noise = GaussianNoise()
+task = psy.OddityTask(
+    config=psy.OddityTaskConfig(num_samples=MC_SAMPLES, bandwidth=BANDWIDTH)
+)
+noise = psy.GaussianNoise()
 
-truth_prior = Prior(
+truth_prior = psy.Prior(
     input_dim=INPUT_DIM,
     basis_degree=BASIS_DEGREE,
     extra_embedding_dims=EXTRA_DIMS,
     decay_rate=DECAY_RATE,
     variance_scale=VARIANCE_SCALE,
 )
-truth_model = WPPM(
+truth_model = psy.WPPM(
     prior=truth_prior,
     likelihood=task,
     noise=noise,
@@ -397,7 +386,9 @@ truth_model = WPPM(
 # {"W": (3, 3, 2, 3)}: degree 0 to 2, d=2, m=3
 truth_params = truth_model.init_params(jr.PRNGKey(123))
 # 1 sample
-truth_field = WPPMCovarianceField.from_params(model=truth_model, params=truth_params)
+truth_field = psy.WPPMCovarianceField.from_params(
+    model=truth_model, params=truth_params
+)
 
 # Build reference grid
 ref_grid = jnp.linspace(-0.8, 0.8, N_REF_GRID)  # (N_REF_GRID,)
@@ -427,7 +418,7 @@ stimuli = jnp.stack([refs, comparisons], axis=1)  # (n_total, K=2, d=2)
 ys, _ = task.simulate(truth_params, stimuli, truth_model, key=k_sim)
 
 # --8<-- [start:data]
-data = TrialData(stimuli=stimuli, responses=ys)
+data = psy.TrialData(stimuli=stimuli, responses=ys)
 # --8<-- [end:data]
 
 print(
@@ -440,14 +431,14 @@ print(
 print("[2/7] Building model...")
 
 # --8<-- [start:build_model]
-prior = Prior(
+prior = psy.Prior(
     input_dim=INPUT_DIM,
     basis_degree=BASIS_DEGREE,
     extra_embedding_dims=EXTRA_DIMS,
     decay_rate=DECAY_RATE,
     variance_scale=VARIANCE_SCALE,
 )
-model = WPPM(
+model = psy.WPPM(
     prior=prior,
     likelihood=task,
     noise=noise,
@@ -470,7 +461,7 @@ else:
     print("[3/7] MAP warm-start (fast initialization near posterior mode)...")
 
     # --8<-- [start:map_warmstart]
-    map_optimizer = MAPOptimizer(
+    map_optimizer = psy.MAPOptimizer(
         steps=MAP_STEPS,
         learning_rate=MAP_LR,
         momentum=MAP_MOMENTUM,
@@ -531,7 +522,7 @@ else:
     print("  Note: warmup compiles once for all chains: may take ~30s+ before it runs.")
 
     # --8<-- [start:nuts_fit]
-    sampler = NUTSSampler(
+    sampler = psy.NUTSSampler(
         num_warmup=NUM_WARMUP,
         num_samples=NUM_SAMPLES,
         num_chains=NUM_CHAINS,
@@ -593,7 +584,7 @@ ELLIPSE_SCALE = 1.2  # magnification; ellipses are not drawn at true size
 
 # Posterior samples as covariance fields
 # --8<-- [start:posterior_samples]
-fields = WPPMCovarianceField(posterior=nuts_posterior)  # every stored sample
+fields = psy.WPPMCovarianceField(posterior=nuts_posterior)  # every stored sample
 # (n_samples, n_ref, 2, 2): one field per sample
 covs_samples = fields(ref_points)
 # every k-th sample, so the plot shows n_ensemble contours from all chains
@@ -617,7 +608,7 @@ fig, ax = plt.subplots(figsize=(7, 7))
 # --8<-- [start:plot_posterior_samples]
 # We first draw the posterior spread, so it's behind the two lines. 1 call:
 # (n_ensemble, n_ref, 2, 2) is the "several fields" shape plot_ellipses takes
-plot_ellipses(
+psy.plot_ellipses(
     centers=jax.device_get(ref_points),
     covs=jax.device_get(covs_ensemble),
     ax=ax,
@@ -629,7 +620,7 @@ plot_ellipses(
 
 # Posterior mean and ground truth, overlaid as a list of fields so each gets its
 # own color, width and legend entry:
-plot_ellipses(
+psy.plot_ellipses(
     jax.device_get(ref_points),
     [jax.device_get(covs_mean), jax.device_get(covs_truth)],
     ax=ax,
@@ -682,7 +673,7 @@ band = fields.credible_band(ref_points, ci_prob=CI_PROB)
 # band.directions  (n_directions, 2): closed, so a filled polygon has no seam
 # --8<-- [end:credible_band]
 
-r_truth = contour_radii(covs_truth, band.directions)  # (n_ref, n_directions)
+r_truth = psy.contour_radii(covs_truth, band.directions)  # (n_ref, n_directions)
 
 _u = jax.device_get(band.directions)  # (n_directions, 2)
 _refs = jax.device_get(ref_points)  # (n_ref, 2)
@@ -805,7 +796,7 @@ try:
     # the reference points, i.e. exactly the ellipses this script plots and
     # reports. covariance_to_arviz has no default for `points`.
     # --8<-- [start:arviz_diagnostics]
-    dt_sigma = covariance_to_arviz(nuts_posterior, ref_points)
+    dt_sigma = psy.covariance_to_arviz(nuts_posterior, ref_points)
     summary = az.summary(dt_sigma, var_names=["Sigma"])
     print(summary[["mean", "sd", "r_hat", "ess_bulk"]].describe())
     r_hat_max = float(summary["r_hat"].max())
@@ -853,7 +844,7 @@ except ImportError:
 fig, axes = plt.subplots(1, 3, figsize=(18, 6))
 # (covs, color, label, draw_the_posterior_ensemble_behind_it)
 #
-covs_map = WPPMCovarianceField(map_posterior)(ref_points)[0]  # (n_ref, 2, 2), 1 set
+covs_map = psy.WPPMCovarianceField(map_posterior)(ref_points)[0]  # (n_ref, 2, 2), 1 set
 
 configs = [
     (covs_truth, "k", "Ground truth", False),
@@ -870,7 +861,7 @@ ensemble = jax.device_get(covs_ensemble)  # (n_ensemble, n_ref, 2, 2)
 
 for ax, (covs, color, label, with_ensemble) in zip(axes, configs):
     if with_ensemble:
-        plot_ellipses(
+        psy.plot_ellipses(
             jax.device_get(ref_points),
             ensemble,
             ax=ax,
@@ -890,7 +881,7 @@ for ax, (covs, color, label, with_ensemble) in zip(axes, configs):
             linewidth=1,
             label=f"Posterior samples (n={n_ensemble})",
         )
-    plot_ellipses(
+    psy.plot_ellipses(
         jax.device_get(ref_points),
         jax.device_get(covs),
         ax=ax,
@@ -927,7 +918,7 @@ print("[7/7] Overlaying truth, MAP and posterior in one axes...")
 # --8<-- [start:overlay]
 # Posterior spread first, so it sits behind the three lines.
 fig, ax = plt.subplots(figsize=(8, 8))
-plot_ellipses(
+psy.plot_ellipses(
     jax.device_get(ref_points),
     ensemble,
     ax=ax,
@@ -936,7 +927,7 @@ plot_ellipses(
     linewidths=0.5,
     alpha=0.15,
 )
-plot_ellipses(
+psy.plot_ellipses(
     jax.device_get(ref_points),
     [
         jax.device_get(covs_truth),
