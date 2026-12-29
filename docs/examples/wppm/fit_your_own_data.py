@@ -131,12 +131,12 @@ def main(mode: str) -> None:
         )
 
     # ---- 4. Results ----
-    # --8<-- [start:refs]
+    # --8<-- [start:references]
     g = np.linspace(-0.7, 0.7, 7)
-    refs = np.stack(np.meshgrid(*[g] * d, indexing="ij"), axis=-1).reshape(
+    references = np.stack(np.meshgrid(*[g] * d, indexing="ij"), axis=-1).reshape(
         -1, d
     )  # (7**d, d)
-    # --8<-- [end:refs]
+    # --8<-- [end:references]
 
     # More MC samples for predictions than for the fit: less noise in P(correct)
     # --8<-- [start:eval_model]
@@ -156,18 +156,20 @@ def main(mode: str) -> None:
     for fit in fits:
         predictive = psy.WPPMPredictivePosterior(
             param_posterior=fit,
-            X=jnp.asarray(refs),  # (n_refs, d): psyphy searches for the comparisons
+            # (n_references, d): psyphy searches for the comparisons
+            X=jnp.asarray(references),
             n_samples=1,  # a MAP fit is a single point estimate
             threshold_pred=True,
             threshold_config=psy.ThresholdConfig(n_theta=n_theta, n_length=300),
             key=jax.random.PRNGKey(0),
         )
-        thresholds.append(np.asarray(predictive.mean))  # (n_refs, d, d), 66.7% correct
+        # (n_references, d, d), 66.7% correct
+        thresholds.append(np.asarray(predictive.mean))
     # --8<-- [end:thresholds]
 
     # ---- 5. Checks ----
     # --8<-- [start:two_fits]
-    diff = rel_frobenius(thresholds[1], thresholds[0])  # (n_refs,)
+    diff = rel_frobenius(thresholds[1], thresholds[0])  # (n_references,)
     print(f"seed 1 against seed 0: median {np.median(diff):.3f}, max {diff.max():.3f}")
     # --8<-- [end:two_fits]
 
@@ -192,16 +194,16 @@ def main(mode: str) -> None:
     # ---- Box: compare with a known field ----
     # --8<-- [start:truth]
     field = psy.WPPMCovarianceField(posteriors[0])  # the fit from seed 0
-    # field(refs): (1, n_refs, d, d), 1 parameter set after a MAP fit; [0] drops that axis
-    # covs: (n_refs, d, d), Sigma(x) at each reference
-    covs = np.asarray(field(jnp.asarray(refs))[0])
+    # field(references): (1, n_references, d, d), 1 parameter set after a MAP fit; [0] drops that axis
+    # covs: (n_references, d, d), Sigma(x) at each reference
+    covs = np.asarray(field(jnp.asarray(references))[0])
     W_published = hong2025.load_reference_W(paths["weights"])  # (5, 5, 2, 3)
     covs_published = np.asarray(
         psy.WPPMCovarianceField.from_params(model, {"W": W_published})(
-            jnp.asarray(refs)
+            jnp.asarray(references)
         )[0]
-    )  # (n_refs, d, d)
-    error = rel_frobenius(covs, covs_published)  # (n_refs,)
+    )  # (n_references, d, d)
+    error = rel_frobenius(covs, covs_published)  # (n_references,)
     print(
         f"against the published field: median {np.median(error):.3f}, max {error.max():.3f}"
     )
@@ -220,8 +222,8 @@ def main(mode: str) -> None:
     # --8<-- [start:plot]
     fig, ax = plt.subplots(figsize=(4.6, 4.6))
     psy.plot_ellipses(
-        centers=refs,  # (n_refs, 2)
-        covs=thresholds,  # 2 fits, each (n_refs, 2, 2)
+        centers=references,  # (n_references, 2)
+        covs=thresholds,  # 2 fits, each (n_references, 2, 2)
         ax=ax,
         colors=["C0", "C1"],
         linestyles=["-", "--"],

@@ -452,7 +452,7 @@ class WPPM(Model):
         ----------
         params : dict
             Model parameters.
-        data : TrialData (or any object with refs/comparisons/responses arrays)
+        data : TrialData (or any object with references/comparisons/responses arrays)
             Collected trial data.
         key : jax.Array | None, optional
             JAX random key for MC likelihood evaluation. When provided, a fresh

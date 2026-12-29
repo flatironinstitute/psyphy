@@ -188,7 +188,7 @@ class OddityTask(BernoulliTaskLikelihood):
 
         2. Compute covariance for distance metric:
            - Σ_avg = (2/3) * Σ_ref + (1/3) * Σ_comparison
-           - Weighted by stimulus frequency (2 refs, 1 comparison)
+           - Weighted by stimulus frequency (2 references, 1 comparison)
 
         3. Compute three pairwise Mahalanobis distances:
            - d^2(z_ref, z_refprime) = (z_ref - z_refprime).T @ Σ_avg^{-1} @ (z_ref - z_refprime)  [ref vs reference_prime]

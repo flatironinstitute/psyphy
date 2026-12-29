@@ -277,7 +277,7 @@ class ResponseData:
         --------
         >>> # From paired stimuli
         >>> X = jnp.array([[[0, 0], [1, 0]], [[1, 1], [2, 1]]])
-        >>> # X is formed from refs = [[0, 0], [1, 1]], comparisons = [[1, 0], [2, 1]]
+        >>> # X is formed from references = [[0, 0], [1, 1]], comparisons = [[1, 0], [2, 1]]
         >>> y = jnp.array([1, 0])
         >>> data = ResponseData.from_arrays(X, y)
         """

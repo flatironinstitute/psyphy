@@ -396,24 +396,26 @@ ref_grid = jnp.linspace(-0.8, 0.8, N_REF_GRID)  # (N_REF_GRID,)
 ref_points = jnp.stack(jnp.meshgrid(ref_grid, ref_grid), axis=-1).reshape(-1, 2)
 n_ref = ref_points.shape[0]  # N_REF_GRID**2
 # (n_total, 2), n_total = n_ref * NUM_TRIALS_PER_REF
-refs = jnp.repeat(ref_points, NUM_TRIALS_PER_REF, axis=0)
+references = jnp.repeat(ref_points, NUM_TRIALS_PER_REF, axis=0)
 
 # Covariance-scaled probe displacements (constant Mahalanobis radius)
 key = jr.PRNGKey(3)
 k_dir, k_sim = jr.split(key)
-n_total = refs.shape[0]
-Sigmas_ref = truth_field(refs)[0]  # (n_total, 2, 2), [0] picks the 1 parameter set
+n_total = references.shape[0]
+Sigmas_ref = truth_field(references)[
+    0
+]  # (n_total, 2, 2), [0] picks the 1 parameter set
 # (n_total,) radians
 angles = jr.uniform(k_dir, (n_total,), minval=0.0, maxval=2 * jnp.pi)
 unit_dirs = jnp.stack([jnp.cos(angles), jnp.sin(angles)], axis=1)  # (n_total, 2)
 L = jnp.linalg.cholesky(Sigmas_ref)  # (n_total, 2, 2)
 deltas = 2.8 * jnp.einsum("nij,nj->ni", L, unit_dirs)  # (n_total, 2)
-comparisons = jnp.clip(refs + deltas, -1.0, 1.0)  # (n_total, 2)
+comparisons = jnp.clip(references + deltas, -1.0, 1.0)  # (n_total, 2)
 
 # Stimuli are packed (N, K, d) with K=2: slot 0 reference, slot 1 comparison.
 # The oddity task presents three stimuli but stores two: the reference is shown
 # twice, and that duplication lives in OddityTask, not in the data.
-stimuli = jnp.stack([refs, comparisons], axis=1)  # (n_total, K=2, d=2)
+stimuli = jnp.stack([references, comparisons], axis=1)  # (n_total, K=2, d=2)
 # (n_total,) 0 or 1
 ys, _ = task.simulate(truth_params, stimuli, truth_model, key=k_sim)
 
@@ -676,7 +678,7 @@ band = fields.credible_band(ref_points, ci_prob=CI_PROB)
 r_truth = psy.contour_radii(covs_truth, band.directions)  # (n_ref, n_directions)
 
 _u = jax.device_get(band.directions)  # (n_directions, 2)
-_refs = jax.device_get(ref_points)  # (n_ref, 2)
+_references = jax.device_get(ref_points)  # (n_ref, 2)
 _lo, _med, _hi, _truth = (
     jax.device_get(band.lower),
     jax.device_get(band.median),
@@ -685,9 +687,9 @@ _lo, _med, _hi, _truth = (
 )
 
 fig, ax = plt.subplots(figsize=(7, 7))
-for k in range(_refs.shape[0]):
-    outer = _refs[k] + ELLIPSE_SCALE * _hi[k][:, None] * _u  # (n_directions, 2)
-    inner = _refs[k] + ELLIPSE_SCALE * _lo[k][:, None] * _u
+for k in range(_references.shape[0]):
+    outer = _references[k] + ELLIPSE_SCALE * _hi[k][:, None] * _u  # (n_directions, 2)
+    inner = _references[k] + ELLIPSE_SCALE * _lo[k][:, None] * _u
     # One path, inner contour reversed: nonzero winding leaves the hole unfilled,
     # so the fill is an annulus between the two quantile contours.
     ax.fill(
@@ -698,13 +700,13 @@ for k in range(_refs.shape[0]):
         linewidth=0,
     )
     for r, color, lw in ((_med[k], "C0", 1.0), (_truth[k], "k", 1.0)):
-        pts = _refs[k] + ELLIPSE_SCALE * r[:, None] * _u
+        pts = _references[k] + ELLIPSE_SCALE * r[:, None] * _u
         ax.plot(pts[:, 0], pts[:, 1], color=color, linewidth=lw, alpha=0.85)
 
 ax.plot([], [], color="C0", alpha=0.25, linewidth=8, label=f"{CI_PROB:.0%} CI")
 ax.plot([], [], color="C0", linewidth=1, label="Posterior median contour")
 ax.plot([], [], color="k", linewidth=1, label="Ground truth")
-ax.scatter(_refs[:, 0], _refs[:, 1], c="C2", s=5, zorder=5)
+ax.scatter(_references[:, 0], _references[:, 1], c="C2", s=5, zorder=5)
 ax.set_aspect("equal")
 ax.set_xlim(-1.1, 1.1)
 ax.set_ylim(-1.1, 1.1)

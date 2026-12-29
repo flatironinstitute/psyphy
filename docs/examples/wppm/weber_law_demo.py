@@ -114,7 +114,7 @@ print("DEVICE:", jax.devices()[0])
 # ---------------------------------------------------------------------------
 # Physical stimulus range and coordinate transforms
 # ---------------------------------------------------------------------------
-# S_MIN/S_MAX define the Chebyshev domain (all stimuli: refs AND comparisons).
+# S_MIN/S_MAX define the Chebyshev domain (all stimuli: references AND comparisons).
 # S_MAX_REF is the upper end of the reference range; comparisons can exceed it.
 # Constraint: S_MAX >= S_MAX_REF * (1 + max_jnd_multiples * K_WEBER) to avoid extrapolation.
 # The WPPM Chebyshev basis requires inputs in [-1, 1]; we map explicitly.
@@ -241,13 +241,13 @@ weber_gt = WeberGroundTruth(k=K_WEBER)
 task = psy.OddityTask(config=psy.OddityTaskConfig(num_samples=MC_SAMPLES))
 
 key = jr.PRNGKey(0)
-key_refs, key_radii, key_sim = jr.split(key, 3)
+key_references, key_radii, key_sim = jr.split(key, 3)
 
 # Sample reference stimuli uniformly in physical units, then normalize
 # (N,), physical units
-refs_s = jr.uniform(key_refs, (N_TRIALS,), minval=S_MIN, maxval=S_MAX_REF)
-refs_x = to_norm(refs_s)  # normalized, passed to models, (N,)
-refs = refs_x[:, None]  # (N, 1) for WPPM / OddityTask
+references_s = jr.uniform(key_references, (N_TRIALS,), minval=S_MIN, maxval=S_MAX_REF)
+references_x = to_norm(references_s)  # normalized, passed to models, (N,)
+references = references_x[:, None]  # (N, 1) for WPPM / OddityTask
 
 # jnd_multiples: how many JNDs each comparison is displaced from its reference.
 # delta = jnd_multiples * JND(s) = jnd_multiples * k * s  (in physical units)
@@ -256,16 +256,16 @@ refs = refs_x[:, None]  # (N, 1) for WPPM / OddityTask
 # matter in 1D because only |delta|/sqrt(Sigma) enters the decision.
 jnd_multiples = jr.uniform(key_radii, (N_TRIALS,), minval=0.5, maxval=4.0)  # (N,)
 # physical displacement: jnd_multiples * JND(s), (N,)
-delta_s = jnd_multiples * K_WEBER * refs_s
+delta_s = jnd_multiples * K_WEBER * references_s
 
 # Comparisons in normalized coordinates (WPPM and OddityTask expect normalized x)
-comps_x = to_norm(refs_s + delta_s)  # (N,)
+comps_x = to_norm(references_s + delta_s)  # (N,)
 comparisons = comps_x[:, None]  # (N, 1)
 
 # Simulate binary responses via the MC-based oddity decision process.
 # WeberGroundTruth receives normalized x; internally converts to physical s.
 # (N, K=2, d=1): slot 0 ref, slot 1 comparison
-stimuli = jnp.stack([refs, comparisons], axis=1)
+stimuli = jnp.stack([references, comparisons], axis=1)
 responses, prob_params = task.simulate(
     params=None, stimuli=stimuli, model=weber_gt, key=key_sim
 )  # responses (N,) 0 or 1
@@ -395,10 +395,10 @@ for s_ref in PSYCH_LEVELS_PHYS:
     delta_sweep = jnp.linspace(0.01 * jnd_gt, 4.0 * jnd_gt, n_delta)
 
     # Convert to normalized coordinates for model calls
-    refs_psych = to_norm(jnp.full(n_delta, s_ref))[:, None]  # (n_delta, 1)
+    references_psych = to_norm(jnp.full(n_delta, s_ref))[:, None]  # (n_delta, 1)
     # (n_delta, 1)
     comps_psych = to_norm(jnp.full(n_delta, s_ref) + delta_sweep)[:, None]
-    stims_psych = jnp.stack([refs_psych, comps_psych], axis=1)  # (n_delta, 2, 1)
+    stims_psych = jnp.stack([references_psych, comps_psych], axis=1)  # (n_delta, 2, 1)
 
     # --8<-- [start:psychometric]
     # predict returns (log_p, log_1mp), so vmap gives 2 arrays of shape (n_delta,)
@@ -455,7 +455,7 @@ def draw_trial_scatter(ax):
     Trials above the line tend to be correct; below tend to be incorrect.
     """
     correct = np.asarray(responses) == 1  # (N,) bool
-    s_np = np.asarray(refs_s)  # physical
+    s_np = np.asarray(references_s)  # physical
     d_np = np.asarray(delta_s)  # physical
 
     jitter_amp = 0.003

@@ -57,12 +57,14 @@ def tiny_model():
 
 @pytest.fixture(scope="module")
 def tiny_data():
-    """5 trials, comparisons 0.05 from their refs along the diagonal."""
-    refs = jnp.array(
+    """5 trials, comparisons 0.05 from their references along the diagonal."""
+    references = jnp.array(
         [[-0.4, -0.2], [-0.1, 0.3], [0.0, 0.0], [0.2, -0.3], [0.4, 0.1]]
     )  # (5, d=2)
     return TrialData(
-        stimuli=jnp.stack([refs, refs + 0.05], axis=1),  # (5, K=2, d): ref, comparison
+        stimuli=jnp.stack(
+            [references, references + 0.05], axis=1
+        ),  # (5, K=2, d): ref, comparison
         responses=jnp.array([1, 0, 1, 1, 0], dtype=jnp.int32),
     )
 

@@ -124,14 +124,16 @@ seed = 3
 key = jr.PRNGKey(seed)
 
 # Repeat the reference point for every trial.
-refs = jnp.repeat(ref_point, repeats=NUM_TRIALS, axis=0)  # (NUM_TRIALS, 2)
+references = jnp.repeat(ref_point, repeats=NUM_TRIALS, axis=0)  # (NUM_TRIALS, 2)
 
 # Evaluate Σ at the reference point.
 # 1 sample
 truth_field = psy.WPPMCovarianceField.from_params(
     model=truth_model, params=truth_params
 )
-Sigmas_ref = truth_field(refs)[0]  # (NUM_TRIALS, 2, 2), [0] picks the 1 parameter set
+Sigmas_ref = truth_field(references)[
+    0
+]  # (NUM_TRIALS, 2, 2), [0] picks the 1 parameter set
 
 # Sample unit directions and build covariance-scaled probe displacements.
 k_dir, k_sim = jr.split(key)
@@ -144,11 +146,11 @@ MAHAL_RADIUS = 2.8
 L = jnp.linalg.cholesky(Sigmas_ref)  # (N, 2, 2)
 # location of comparisons = ref+delta
 deltas = MAHAL_RADIUS * jnp.einsum("nij,nj->ni", L, unit_dirs)  # (N, 2)
-comparisons = jnp.clip(refs + deltas, -1.0, 1.0)  # (N, 2)
+comparisons = jnp.clip(references + deltas, -1.0, 1.0)  # (N, 2)
 
-# Stack refs and comparisons to form representation of all stimuli used in the task.
+# Stack references and comparisons to form representation of all stimuli used in the task.
 # (N, K=2, d=2): slot 0 ref, slot 1 comparison
-stimuli = jnp.stack([refs, comparisons], axis=1)
+stimuli = jnp.stack([references, comparisons], axis=1)
 
 # --8<-- [start:simulate_data]
 # Simulate observed responses using the likelihood implied by the task

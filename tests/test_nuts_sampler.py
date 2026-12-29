@@ -48,13 +48,15 @@ def tiny_model():
 
 @pytest.fixture(scope="module")
 def tiny_data():
-    """5 trials with refs and comparisons inside [-0.5, 0.5]."""
+    """5 trials with references and comparisons inside [-0.5, 0.5]."""
     key = jr.PRNGKey(0)
-    refs = jr.uniform(key, (5, 2), minval=-0.5, maxval=0.5)
-    comparisons = jnp.clip(refs + jr.normal(jr.PRNGKey(1), (5, 2)) * 0.05, -1.0, 1.0)
+    references = jr.uniform(key, (5, 2), minval=-0.5, maxval=0.5)
+    comparisons = jnp.clip(
+        references + jr.normal(jr.PRNGKey(1), (5, 2)) * 0.05, -1.0, 1.0
+    )
     responses = jnp.ones(5, dtype=jnp.int32)
     return TrialData(
-        stimuli=jnp.stack([refs, comparisons], axis=1), responses=responses
+        stimuli=jnp.stack([references, comparisons], axis=1), responses=responses
     )
 
 
@@ -206,21 +208,21 @@ class TestNUTSDownstreamIntegration:
     """
 
     def test_predictive_posterior_mean_shape(self, posterior_adaptive, tiny_model):
-        # refs: reference stimulus locations (x_ref), the "anchor" stimulus
-        # shown to the observer in each trial (matches TrialData.refs).
+        # references: reference stimulus locations (x_ref), the "anchor" stimulus
+        # shown to the observer in each trial (matches TrialData.references).
         # comparisons: the paired probe stimuli (x_comp) placed nearby.
         # The model predicts p(correct | x_ref, x_comp, θ) for each pair.
-        refs = jnp.array([[0.0, 0.0], [0.2, 0.2]])  # reference stimuli, ie X_test
+        references = jnp.array([[0.0, 0.0], [0.2, 0.2]])  # reference stimuli, ie X_test
         comparisons = jnp.array(
             [[0.1, 0.0], [0.3, 0.2]]
         )  # comparison stimuli, one per reference
         pred = WPPMPredictivePosterior(
             posterior_adaptive,
-            jnp.stack([refs, comparisons], axis=1),
+            jnp.stack([references, comparisons], axis=1),
             n_samples=5,
             key=jr.PRNGKey(0),
         )
-        # pred.mean[i] ≈ E[p(correct | refs[i], comparisons[i], θ) | D]
+        # pred.mean[i] ≈ E[p(correct | references[i], comparisons[i], θ) | D]
         mean = pred.mean
         assert mean.shape == (2,)
         assert jnp.all((mean >= 0) & (mean <= 1))  # a probability can reach exactly 1.0
@@ -229,13 +231,13 @@ class TestNUTSDownstreamIntegration:
         # Variance over the posterior samples quantifies uncertainty about
         # p(correct) at each test location. High variance means the model
         # parameters disagree about discriminability there.
-        refs = jnp.array([[0.0, 0.0], [0.2, 0.2]])  # reference stimuli
+        references = jnp.array([[0.0, 0.0], [0.2, 0.2]])  # reference stimuli
         comparisons = jnp.array(
             [[0.1, 0.0], [0.3, 0.2]]
         )  # comparison stimuli, one per reference
         pred = WPPMPredictivePosterior(
             posterior_adaptive,
-            jnp.stack([refs, comparisons], axis=1),
+            jnp.stack([references, comparisons], axis=1),
             n_samples=5,
             key=jr.PRNGKey(0),
         )
@@ -253,7 +255,7 @@ class TestNUTSDownstreamIntegration:
         map_params = tiny_model.init_params(jr.PRNGKey(0))
         map_posterior = MAPPosterior(params=map_params, model=tiny_model)
 
-        refs = jnp.array([[0.0, 0.0]])  # reference stimulus
+        references = jnp.array([[0.0, 0.0]])  # reference stimulus
         comparisons = jnp.array(
             [[0.1, 0.0]]
         )  # comparison stimulus paired with the reference
@@ -261,7 +263,7 @@ class TestNUTSDownstreamIntegration:
         for post in [map_posterior, posterior_adaptive]:
             pred = WPPMPredictivePosterior(
                 post,
-                jnp.stack([refs, comparisons], axis=1),
+                jnp.stack([references, comparisons], axis=1),
                 n_samples=3,
                 key=jr.PRNGKey(0),
             )

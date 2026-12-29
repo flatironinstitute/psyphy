@@ -39,11 +39,11 @@ class TestParameterPosterior:
     def data(self):
         """Create dummy response data."""
 
-        refs = jnp.array([[0.0, 0.0], [1.0, 1.0]])
+        references = jnp.array([[0.0, 0.0], [1.0, 1.0]])
         comparisons = jnp.array([[0.5, 0.5], [1.5, 1.0]])
         responses = jnp.array([1, 0], dtype=jnp.int32)
         return TrialData(
-            stimuli=jnp.stack([refs, comparisons], axis=1), responses=responses
+            stimuli=jnp.stack([references, comparisons], axis=1), responses=responses
         )
 
     @pytest.fixture
@@ -101,11 +101,11 @@ class TestPredictivePosterior:
         """Create dummy response data."""
         # Build a small batched dataset.
         # Note: this fixture reuses fixed keys; it's a test.
-        refs = jr.normal(jr.PRNGKey(0), (10, 2))
-        comparisons = refs + jr.normal(jr.PRNGKey(1), (10, 2)) * 0.3
+        references = jr.normal(jr.PRNGKey(0), (10, 2))
+        comparisons = references + jr.normal(jr.PRNGKey(1), (10, 2)) * 0.3
         responses = jnp.ones((10,), dtype=jnp.int32)
         return TrialData(
-            stimuli=jnp.stack([refs, comparisons], axis=1), responses=responses
+            stimuli=jnp.stack([references, comparisons], axis=1), responses=responses
         )
 
     @pytest.fixture
@@ -117,9 +117,9 @@ class TestPredictivePosterior:
     @pytest.fixture
     def predictive_posterior(self, param_posterior):
         """Create predictive posterior."""
-        refs_test = jnp.array([[0.0, 0.0], [1.0, 1.0], [2.0, 2.0]])
+        references_test = jnp.array([[0.0, 0.0], [1.0, 1.0], [2.0, 2.0]])
         comparisons = jnp.array([[0.5, 0.0], [1.5, 1.0], [2.5, 2.0]])
-        X_test = jnp.stack([refs_test, comparisons], axis=1)
+        X_test = jnp.stack([references_test, comparisons], axis=1)
         return WPPMPredictivePosterior(
             param_posterior, X_test, n_samples=10, key=jr.PRNGKey(0)
         )
@@ -352,11 +352,11 @@ class TestIntegration:
         # 2. Create data
         key = jr.PRNGKey(123)
         key, k_ref, k_eps = jr.split(key, 3)
-        refs = jr.normal(k_ref, (20, 2))
-        comparisons = refs + jr.normal(k_eps, (20, 2)) * 0.5
+        references = jr.normal(k_ref, (20, 2))
+        comparisons = references + jr.normal(k_eps, (20, 2)) * 0.5
         responses = jnp.ones((20,), dtype=jnp.int32)
         data = TrialData(
-            stimuli=jnp.stack([refs, comparisons], axis=1), responses=responses
+            stimuli=jnp.stack([references, comparisons], axis=1), responses=responses
         )
 
         # 3. Fit model -> ParameterPosterior
@@ -365,9 +365,9 @@ class TestIntegration:
         assert isinstance(param_post, ParameterPosterior)
 
         # 5. Create PredictivePosterior
-        refs_test = jnp.array([[0.0, 0.0], [1.0, 1.0]])
+        references_test = jnp.array([[0.0, 0.0], [1.0, 1.0]])
         comparisons = jnp.array([[0.3, 0.0], [1.3, 1.0]])
-        X_test = jnp.stack([refs_test, comparisons], axis=1)
+        X_test = jnp.stack([references_test, comparisons], axis=1)
         pred_post = WPPMPredictivePosterior(
             param_post, X_test, n_samples=20, key=jr.PRNGKey(0)
         )

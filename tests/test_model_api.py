@@ -39,15 +39,15 @@ class TestModelFit:
         n = 20
         key = jr.PRNGKey(42)
         key, subkey = jr.split(key)
-        refs = jr.normal(subkey, (n, 2))
+        references = jr.normal(subkey, (n, 2))
         key, subkey = jr.split(key)
-        comparisons = refs + jr.normal(subkey, (n, 2)) * 0.3
+        comparisons = references + jr.normal(subkey, (n, 2)) * 0.3
         y = jnp.ones(n, dtype=int)  # All correct
 
         # Create ResponseData object
         data = ResponseData()
         for i in range(n):
-            data.add_trial((refs[i], comparisons[i]), int(y[i]))
+            data.add_trial((references[i], comparisons[i]), int(y[i]))
         return data
 
     def test_optimizer_fit(self, model, data_arrays):
@@ -80,23 +80,23 @@ class TestModelPosterior:
         n = 20
         key = jr.PRNGKey(42)
         key, subkey = jr.split(key)
-        refs = jr.normal(subkey, (n, 2))
+        references = jr.normal(subkey, (n, 2))
         key, subkey = jr.split(key)
-        comparisons = refs + jr.normal(subkey, (n, 2)) * 0.3
+        comparisons = references + jr.normal(subkey, (n, 2)) * 0.3
         y = jnp.ones(n, dtype=int)
 
         data = ResponseData()
         for i in range(n):
-            data.add_trial((refs[i], comparisons[i]), int(y[i]))
+            data.add_trial((references[i], comparisons[i]), int(y[i]))
 
         optimizer = MAPOptimizer(steps=20)
         return optimizer.fit(model, data)
 
     def test_posterior_predictive_default(self, posterior):
         """posterior.predict() returns PredictivePosterior by default."""
-        refs_test = jnp.array([[0.0, 0.0], [1.0, 1.0]])
+        references_test = jnp.array([[0.0, 0.0], [1.0, 1.0]])
         comparisons = jnp.array([[0.5, 0.0], [1.5, 1.0]])
-        X_test = jnp.stack([refs_test, comparisons], axis=1)
+        X_test = jnp.stack([references_test, comparisons], axis=1)
 
         # In the new API (see WPPMPredictivePosterior), prediction is creating
         # a new predictive object around the parameter posterior.
@@ -116,9 +116,9 @@ class TestModelPosterior:
 
     def test_posterior_predictive_has_correct_shape(self, posterior):
         """Predictive posterior has correct shape."""
-        refs_test = jnp.array([[0.0, 0.0], [1.0, 1.0], [2.0, 2.0]])
+        references_test = jnp.array([[0.0, 0.0], [1.0, 1.0], [2.0, 2.0]])
         comparisons = jnp.array([[0.5, 0.0], [1.5, 1.0], [2.5, 2.0]])
-        X_test = jnp.stack([refs_test, comparisons], axis=1)
+        X_test = jnp.stack([references_test, comparisons], axis=1)
 
         from psyphy.posterior.predictive_posterior import WPPMPredictivePosterior
 
@@ -150,14 +150,14 @@ class TestConditionOnObservations:
         n = 10
         key = jr.PRNGKey(42)
         key, subkey = jr.split(key)
-        refs = jr.normal(subkey, (n, 2))
+        references = jr.normal(subkey, (n, 2))
         key, subkey = jr.split(key)
-        comparisons = refs + jr.normal(subkey, (n, 2)) * 0.3
+        comparisons = references + jr.normal(subkey, (n, 2)) * 0.3
         y = jnp.ones(n, dtype=int)
 
         data = ResponseData()
         for i in range(n):
-            data.add_trial((refs[i], comparisons[i]), int(y[i]))
+            data.add_trial((references[i], comparisons[i]), int(y[i]))
         return data
 
     def test_initial_fit(self, model, initial_data):
@@ -182,23 +182,23 @@ class TestIntegrationWorkflow:
         n = 30
         key = jr.PRNGKey(123)
         key, subkey = jr.split(key)
-        refs = jr.normal(subkey, (n, 2))
+        references = jr.normal(subkey, (n, 2))
         key, subkey = jr.split(key)
-        comparisons = refs + jr.normal(subkey, (n, 2)) * 0.4
+        comparisons = references + jr.normal(subkey, (n, 2)) * 0.4
         y = jnp.ones(n, dtype=int)
 
         data = ResponseData()
         for i in range(n):
-            data.add_trial((refs[i], comparisons[i]), int(y[i]))
+            data.add_trial((references[i], comparisons[i]), int(y[i]))
 
         # 3. Fit model (new API)
         optimizer = MAPOptimizer(steps=50)
         posterior = optimizer.fit(model, data)
 
         # 4. Get predictive posterior
-        refs_test = jnp.array([[0.0, 0.0], [1.0, 1.0]])
+        references_test = jnp.array([[0.0, 0.0], [1.0, 1.0]])
         probes_test = jnp.array([[0.3, 0.0], [1.3, 1.0]])
-        X_test = jnp.stack([refs_test, probes_test], axis=1)
+        X_test = jnp.stack([references_test, probes_test], axis=1)
 
         from psyphy.posterior.predictive_posterior import WPPMPredictivePosterior
 

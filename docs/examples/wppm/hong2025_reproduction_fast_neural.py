@@ -77,7 +77,7 @@ markdown page. CPU figures are from an Apple Silicon laptop with JAX using
 ~12 cores; the GPU figure is a single CUDA device.
 
     Stage 1  covariance check, 10 609 pts, deterministic  CPU   seconds
-    Stage 2  Figure 2B, 49 refs, n_theta=16,
+    Stage 2  Figure 2B, 49 references, n_theta=16,
              n_length=1000 (paper's settings)             CPU   1.8 s
     Stage 4  same settings                                CPU   1.7 s
     Stage 5  same settings                                CPU   2.6 s

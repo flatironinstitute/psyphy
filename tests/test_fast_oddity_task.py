@@ -38,9 +38,11 @@ def _model(likelihood, *, input_dim=2, basis_degree=2, noise=None):
 
 
 def _trials(key, n=24, spread=0.25):
-    refs = jr.uniform(key, (n, 2), minval=-0.6, maxval=0.6)
-    comps = refs + jr.uniform(jr.fold_in(key, 1), (n, 2), minval=-spread, maxval=spread)
-    return jnp.stack([refs, comps], axis=1)
+    references = jr.uniform(key, (n, 2), minval=-0.6, maxval=0.6)
+    comps = references + jr.uniform(
+        jr.fold_in(key, 1), (n, 2), minval=-spread, maxval=spread
+    )
+    return jnp.stack([references, comps], axis=1)
 
 
 # --------------------------------------------------------------------------
@@ -341,12 +343,14 @@ def test_agrees_with_the_monte_carlo_task():
     params = model_nn.init_params(jr.PRNGKey(0))
 
     n = 30
-    refs = jr.uniform(jr.PRNGKey(1), (n, 2), minval=-0.6, maxval=0.6)
+    references = jr.uniform(jr.PRNGKey(1), (n, 2), minval=-0.6, maxval=0.6)
     # Clipped because the Chebyshev basis is only defined on [-1, 1].
     comps = jnp.clip(
-        refs + jr.uniform(jr.PRNGKey(2), (n, 2), minval=-0.35, maxval=0.35), -1.0, 1.0
+        references + jr.uniform(jr.PRNGKey(2), (n, 2), minval=-0.35, maxval=0.35),
+        -1.0,
+        1.0,
     )
-    stimuli = jnp.stack([refs, comps], axis=1)
+    stimuli = jnp.stack([references, comps], axis=1)
     keys = jr.split(jr.PRNGKey(3), n)
 
     # predict returns (log_p, log_1mp), so [0] is log P(correct)

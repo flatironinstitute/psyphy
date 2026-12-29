@@ -582,7 +582,7 @@ def load_trials(
     elsewhere, and the same one the paper uses (its data tuple is
     ``(y, mref, mprobe)``).
     """
-    refs: list[tuple[float, ...]] = []
+    references: list[tuple[float, ...]] = []
     comps: list[tuple[float, ...]] = []
     resps: list[int] = []
     prefixes = tuple(trial_types) if trial_types is not None else None
@@ -598,17 +598,17 @@ def load_trials(
         for row in reader:
             if prefixes is not None and not row["TrialType"].startswith(prefixes):
                 continue
-            refs.append(_parse_vec(row["xref"]))
+            references.append(_parse_vec(row["xref"]))
             comps.append(_parse_vec(row["x1"]))
             resps.append(int(row["y"]))
 
-    if not refs:
+    if not references:
         raise ValueError(
             f"No trials matched trial_types={trial_types!r} in {path}. "
             'Expected prefixes such as "AEPsych" or "MOCS".'
         )
 
-    stimuli = np.stack([np.asarray(refs), np.asarray(comps)], axis=1)  # (N, 2, 2)
+    stimuli = np.stack([np.asarray(references), np.asarray(comps)], axis=1)  # (N, 2, 2)
     responses = np.asarray(resps)[:, None]  # (N, 1)
 
     if max_trials is not None and max_trials < stimuli.shape[0]:
