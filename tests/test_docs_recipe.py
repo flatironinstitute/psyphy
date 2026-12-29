@@ -110,10 +110,13 @@ def test_keyword_arguments_are_still_accepted():
         if isinstance(func, ast.Name):
             target = targets.get(func.id)
         elif isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
-            if func.value.id != "hong2025":  # jax/jnp calls are not our API
+            if func.value.id == "psy":  # psy.MAPPosterior(...) and the like
+                target = targets.get(func.attr)
+            elif func.value.id == "hong2025":  # jax/jnp calls are not our API
+                target = getattr(hong2025, func.attr, None)
+                assert target is not None, f"hong2025.{func.attr} no longer exists."
+            else:
                 continue
-            target = getattr(hong2025, func.attr, None)
-            assert target is not None, f"hong2025.{func.attr} no longer exists."
         else:
             continue
 
