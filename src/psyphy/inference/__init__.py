@@ -13,7 +13,7 @@ Implementations
 - NUTSSampler : full posterior sampling via NUTS (requires blackjax).
 - BlackJAXSampler : full posterior sampling with a BlackJAX MCMC algorithm,
   e.g. HMC or MALA, at fixed settings (requires blackjax).
-- LaplaceApproximation : approximate posterior covariance around MAP (stub).
+- LaplaceApproximation : MAP fit, then a Gaussian around it (a LaplacePosterior).
 - LangevinSampler : skeleton for Langevin-based sampling (stub).
 
 Optional dependencies
