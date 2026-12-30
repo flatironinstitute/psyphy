@@ -61,8 +61,9 @@ class LaplacePosterior:
 
     The mean is the MAP ``params``. The precision, the inverse covariance, is a
     matrix over the flattened parameters. :meth:`sample` draws from this
-    Gaussian, with no spread along the rotations of the embedding axis of W,
-    because Σ(x) doesn't change along them.
+    Gaussian, with no spread along the rotations of the embedding axis of W.
+    These rotations leave Σ(x) unchanged only to first order, and a straight
+    step along them makes every Σ(x) larger.
 
     Returned by ``LaplaceApproximation().fit(model, data)``, which takes the
     precision as the Gauss-Newton matrix of the trials plus the prior's
