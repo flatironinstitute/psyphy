@@ -113,6 +113,7 @@ from .model.likelihood import (
     save_network,
 )
 from .posterior import (
+    LaplacePosterior,
     MAPPosterior,
     MCMCPosterior,
     ParameterPosterior,
@@ -161,6 +162,7 @@ __all__ = [
     "ParameterPosterior",
     "MAPPosterior",
     "MCMCPosterior",
+    "LaplacePosterior",
     "PredictivePosterior",
     "WPPMPredictivePosterior",
     "ThresholdConfig",
