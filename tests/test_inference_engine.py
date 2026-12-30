@@ -56,10 +56,12 @@ def test_nuts_takes_no_seed_in_constructor():
         NUTSSampler(seed=1)
 
 
-def test_laplace_constructs_and_fit_is_not_implemented():
-    engine = LaplaceApproximation()
-    with pytest.raises(NotImplementedError):
-        engine.fit(model=None, data=None)
+def test_laplace_takes_a_map_optimizer_and_has_no_from_map():
+    # fit runs the MAP fit itself, on the trials it takes the curvature over
+    optimizer = MAPOptimizer(steps=10)
+    engine = LaplaceApproximation(map_optimizer=optimizer)
+    assert engine.map_optimizer is optimizer
+    assert not hasattr(engine, "from_map")
 
 
 def test_no_engine_registry():

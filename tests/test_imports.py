@@ -38,7 +38,7 @@ def test_every_family_name_is_at_top_level():
     import psyphy as psy
 
     names = _family_names()
-    assert len(names) == 43
+    assert len(names) == 44
     for name, homes in names.items():
         assert name in psy.__all__, name
         for obj in homes.values():

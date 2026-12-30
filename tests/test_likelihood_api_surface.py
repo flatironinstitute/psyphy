@@ -290,3 +290,26 @@ def test_minimal_task_through_the_predictive_posterior():
     )
     # off by about 2e-9 here; one grid step off moves an entry by 2e-3, 20 times the tolerance
     assert jnp.allclose(thresholds.mean, RADIUS**2 * jnp.eye(2), atol=1e-4)
+
+
+# --------------------------------------------------------------------------
+# 5. is_monte_carlo: what a consumer reads to tell a Monte Carlo likelihood
+# --------------------------------------------------------------------------
+
+
+def test_is_monte_carlo_flag():
+    """LaplaceApproximation reads this flag, so a task that sets it wrong
+    gets a band that is too narrow, with no error."""
+    from psyphy.model.likelihood import (
+        FastOddityTask,
+        GaussianTaskLikelihood,
+        OddityTask,
+        TaskLikelihood,
+    )
+
+    assert TaskLikelihood.is_monte_carlo is False
+    assert OddityTask.is_monte_carlo is True
+    assert OddityTask().is_monte_carlo is True
+    assert FastOddityTask.is_monte_carlo is False
+    assert BernoulliTaskLikelihood.is_monte_carlo is False
+    assert GaussianTaskLikelihood.is_monte_carlo is False
