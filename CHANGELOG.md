@@ -17,6 +17,27 @@ breaking changes are called out below but do not force a minor-version bump.
 
 ### Added
 
+- **`LaplaceApproximation.fit`** fits a MAP with its `map_optimizer`, then returns a
+  **`LaplacePosterior`**: a Gaussian around the MAP, with the Gauss-Newton matrix of the
+  same trials plus the prior's precision as its precision. Its samples don't move along the
+  rotations of the embedding axis of $W$, since $\Sigma(x)$ doesn't change along them.
+  Binary responses only. `fit` raises `NotImplementedError` for a Monte Carlo likelihood
+  such as `OddityTask`, so use `FastOddityTask`.
+
+  ```python
+  import jax.random as jr
+  import psyphy as psy
+
+  engine = psy.LaplaceApproximation(map_optimizer=psy.MAPOptimizer(steps=1500))
+  post = engine.fit(model, data, seed=0)
+  draws = post.sample(500, key=jr.PRNGKey(0))  # {"W": (500, *W_shape)}
+  field = psy.WPPMCovarianceField(post, n_samples=500, key=jr.PRNGKey(1))
+  ```
+
+  `WPPMCovarianceField(post)` without `n_samples` raises `ValueError`, since a
+  `LaplacePosterior` stores no samples
+
+
 - **`FastOddityTask`**, the 3-AFC oddity likelihood evaluated by a small trained neural
 network instead of a Monte Carlo simulation. It models the same observer and decision rule as
   `OddityTask`, and `loglik` returns the same value for every PRNG key. 2-D stimuli and
