@@ -17,7 +17,7 @@ Concrete tasks live beside this module, one file per task; see ``oddity.py``.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Any
+from typing import Any, ClassVar
 
 import jax
 import jax.numpy as jnp
@@ -74,7 +74,19 @@ class TaskLikelihood(ABC):
 
     The Bernoulli log-likelihood step is identical for all binary-response tasks,
     so it lives here rather than being re-implemented in every subclass.
+
+    Attributes
+    ----------
+    is_monte_carlo : bool
+        True for a task whose ``predict`` estimates its probabilities from
+        simulated samples, so 2 keys give 2 different values, as in
+        :class:`OddityTask`. False here and in :class:`FastOddityTask`. A new
+        Monte Carlo task sets it to True.
+        :class:`~psyphy.inference.LaplaceApproximation` reads it and raises
+        for True.
     """
+
+    is_monte_carlo: ClassVar[bool] = False
 
     @abstractmethod
     def predict(

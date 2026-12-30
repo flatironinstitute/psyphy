@@ -19,6 +19,8 @@
 
 ::: psyphy.posterior.posterior
 
+::: psyphy.posterior.laplace_posterior
+
 ---
 
 ## Predictive Posterior

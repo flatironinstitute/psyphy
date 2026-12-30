@@ -9,17 +9,15 @@ This subpackage provides:
   a Prior
 - ParameterPosterior: a source that also carries p(θ | data) and its model
 - MAPPosterior: point estimate at θ_MAP (a delta distribution)
+- LaplacePosterior: Gaussian approximation of the posterior at the MAP
 
 Two-tier design
 ---------------
 - ParameterPosterior: represents p(θ | data)
 - PredictivePosterior: represents p(f(X*) | data)
-
-Future extensions
------------------
-- LaplacePosterior: Gaussian approximation N(θ_MAP, Σ)
 """
 
+from .laplace_posterior import LaplacePosterior
 from .mcmc_posterior import MCMCPosterior
 from .parameter_posterior import ParameterPosterior, ParameterSource
 from .posterior import MAPPosterior
@@ -37,6 +35,7 @@ __all__ = [
     # Parameter posterior implementations
     "MAPPosterior",
     "MCMCPosterior",
+    "LaplacePosterior",
     # Predictive posterior implementations
     "WPPMPredictivePosterior",
     "ThresholdConfig",

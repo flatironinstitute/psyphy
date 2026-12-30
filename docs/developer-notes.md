@@ -29,6 +29,40 @@ that is the main argument for building one.
 
 ---
 
+## A Monte Carlo likelihood says so with a flag
+
+**Last updated:** 2026-12-30
+
+**What we wanted.** Some engines need to know whether a likelihood's value depends on the
+PRNG key. [`LaplaceApproximation`](reference/inference.md#psyphy.inference.LaplaceApproximation) builds its curvature from each trial's gradient of
+$P(\text{correct})$. With a Monte Carlo likelihood such as [`OddityTask`](reference/model.md#psyphy.model.OddityTask), the sampling noise
+enters every trial's gradient, so the curvature comes out too large and the posterior too
+narrow, with no error. `OddityTask` is the only Monte Carlo task psyphy ships today, and the
+check has to hold for the ones that come after it.
+
+**What psyphy does.** [`TaskLikelihood`](reference/model.md#psyphy.model.TaskLikelihood) has a class attribute `is_monte_carlo`, False by
+default. `OddityTask` sets it to True. [`FastOddityTask`](reference/model.md#psyphy.model.FastOddityTask) leaves it False, since it returns the
+same value for every key. `LaplaceApproximation.fit` reads the flag before the MAP fit runs
+and raises `NotImplementedError` for True. It never checks the class, so a new Monte Carlo
+task is refused as soon as it sets the flag.
+
+When you write a task, set `is_monte_carlo = True` if `predict` estimates its probabilities
+from samples drawn with the key.
+
+The flag is about `predict`, not `simulate`. Every Bernoulli task's `simulate` draws
+responses from $P(\text{correct})$, Monte Carlo or not. The training script of
+`FastOddityTask`'s network (`scripts/train_oddity_fast_likelihood.py`) runs its own
+simulation and calls neither.
+
+**Trade-offs:** The flag is a promise the task's author makes, and nothing checks it. A Monte
+Carlo task that leaves it False gets a Laplace posterior that is too narrow, again with no
+error. A probe would catch that, calling `predict` on one trial at 2 keys and raising if
+the values differ. That's one extra `predict` per fit. It still misses a task whose noise
+doesn't show on that one trial. [`NUTSSampler`](reference/inference.md#psyphy.inference.NUTSSampler) meets the same property another way, by freezing one key for
+the whole run (see *The log density uses one frozen PRNG key* above).
+
+---
+
 ## One covariance field object, built from any fit
 
 **Checked updated:** 2026-11-22

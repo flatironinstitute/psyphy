@@ -12,7 +12,7 @@ arguments.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, ClassVar
 
 import jax
 import jax.numpy as jnp
@@ -100,6 +100,9 @@ class OddityTask(BernoulliTaskLikelihood):
     >>> ll_mc.shape
     ()
     """
+
+    #: ``predict`` averages over simulated samples, so its value depends on the key.
+    is_monte_carlo: ClassVar[bool] = True
 
     def __init__(self, config: OddityTaskConfig | None = None) -> None:
         # No analytical parameters in MC-only mode.
