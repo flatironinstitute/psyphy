@@ -125,10 +125,10 @@ def test_default_noise_loglik_matches_explicit_gaussian():
     default = WPPM(prior=prior, likelihood=OddityTask())
     explicit = WPPM(prior=prior, likelihood=OddityTask(), noise=GaussianNoise())
     params = default.init_params(jr.PRNGKey(42))
-    refs = jnp.array([[0.0, 0.0]])  # (1, d=2)
+    references = jnp.array([[0.0, 0.0]])  # (1, d=2)
     comparisons = jnp.array([[0.2, 0.1]])  # (1, d=2)
     data = TrialData(
-        stimuli=jnp.stack([refs, comparisons], axis=1),  # (1, 2, d=2)
+        stimuli=jnp.stack([references, comparisons], axis=1),  # (1, 2, d=2)
         responses=jnp.array([1], dtype=jnp.int32),  # (1,)
     )
     ll_default = default.likelihood.loglik(

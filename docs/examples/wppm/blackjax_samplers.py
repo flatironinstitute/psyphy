@@ -110,18 +110,20 @@ ref_grid = jnp.linspace(-0.8, 0.8, _cfg["n_ref_grid"])  # (n_ref_grid,)
 # (n_ref, 2)
 ref_points = jnp.stack(jnp.meshgrid(ref_grid, ref_grid), axis=-1).reshape(-1, 2)
 # (n_total, 2), n_total = n_ref * trials_per_ref
-refs = jnp.repeat(ref_points, _cfg["trials_per_ref"], axis=0)
-n_total = refs.shape[0]
+references = jnp.repeat(ref_points, _cfg["trials_per_ref"], axis=0)
+n_total = references.shape[0]
 
 # comparisons at a fixed Mahalanobis radius from each reference
 k_dir, k_sim = jr.split(jr.PRNGKey(3))
 angles = jr.uniform(k_dir, (n_total,), minval=0.0, maxval=2 * jnp.pi)  # radians
 unit_dirs = jnp.stack([jnp.cos(angles), jnp.sin(angles)], axis=1)  # (n_total, 2)
-L = jnp.linalg.cholesky(truth_field(refs)[0])  # (n_total, 2, 2)
+L = jnp.linalg.cholesky(truth_field(references)[0])  # (n_total, 2, 2)
 deltas = 2.8 * jnp.einsum("nij,nj->ni", L, unit_dirs)  # (n_total, 2)
-comparisons = jnp.clip(refs + deltas, -1.0, 1.0)  # (n_total, 2)
+comparisons = jnp.clip(references + deltas, -1.0, 1.0)  # (n_total, 2)
 
-stimuli = jnp.stack([refs, comparisons], axis=1)  # (n_total, K=2, d): ref, comparison
+stimuli = jnp.stack(
+    [references, comparisons], axis=1
+)  # (n_total, K=2, d): ref, comparison
 ys, _ = task.simulate(truth_params, stimuli, truth_model, key=k_sim)  # (n_total,)
 data = psy.TrialData(stimuli=stimuli, responses=ys)
 

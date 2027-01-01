@@ -355,8 +355,9 @@ class WPPMPredictivePosterior:
         def _sweep_one(params, ref, key):
             comps = ref[None, None, :] + dirs[:, None, :] * lengths[None, :, None]
             comps_flat = comps.reshape(-1, d)
-            refs_flat = jnp.broadcast_to(ref, comps_flat.shape)
-            stimuli = jnp.stack([refs_flat, comps_flat], axis=1)  # (n_pairs, 2, d)
+            references_flat = jnp.broadcast_to(ref, comps_flat.shape)
+            # (n_pairs, 2, d)
+            stimuli = jnp.stack([references_flat, comps_flat], axis=1)
 
             n_pairs = stimuli.shape[0]
             keys = jr.split(key, n_pairs)

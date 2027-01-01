@@ -279,10 +279,10 @@ def test_minimal_task_through_the_predictive_posterior():
 
     # grid step 0.01 with RADIUS on the grid, so the threshold is a circle of radius RADIUS
     cfg = ThresholdConfig(n_theta=8, n_length=20, bounds=(0.01, 0.2))
-    X_refs = jnp.array([[0.0, 0.0], [0.5, 0.5]])  # (n_test=2, d=2)
+    X_references = jnp.array([[0.0, 0.0], [0.5, 0.5]])  # (n_test=2, d=2)
     thresholds = WPPMPredictivePosterior(
         posterior,
-        X_refs,
+        X_references,
         n_samples=1,
         threshold_pred=True,
         threshold_config=cfg,

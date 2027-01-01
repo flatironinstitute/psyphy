@@ -218,15 +218,15 @@ key = jr.PRNGKey(seed)
 # Build a batched reference list by repeating each grid point.
 n_ref = ref_points.shape[0]
 # (N, 2), N = n_ref * num_trials_per_ref
-refs = jnp.repeat(ref_points, repeats=num_trials_per_ref, axis=0)
-num_trials_total = int(refs.shape[0])
+references = jnp.repeat(ref_points, repeats=num_trials_per_ref, axis=0)
+num_trials_total = int(references.shape[0])
 
 # Evaluate Σ(ref) in batch using the psyphy covariance-field wrapper.
 # 1 sample
 truth_field = psy.WPPMCovarianceField.from_params(
     model=truth_model, params=truth_params
 )
-Sigmas_ref = truth_field(refs)[0]  # (N, 2, 2), [0] picks the 1 parameter set
+Sigmas_ref = truth_field(references)[0]  # (N, 2, 2), [0] picks the 1 parameter set
 
 # Sample unit directions on the circle.
 k_dir, k_sim = jr.split(key)
@@ -244,11 +244,11 @@ MAHAL_RADIUS = 2.8
 # Compute sqrt(Σ) via Cholesky (Σ should be SPD; diag_term/noise keep it stable).
 L = jnp.linalg.cholesky(Sigmas_ref)  # (N, 2, 2)
 deltas = MAHAL_RADIUS * jnp.einsum("nij,nj->ni", L, unit_dirs)  # (N, 2)
-comparisons = jnp.clip(refs + deltas, -1.0, 1.0)  # (N, 2)
+comparisons = jnp.clip(references + deltas, -1.0, 1.0)  # (N, 2)
 
-# Stack refs and comparisons to form representation of all stimuli used in the task.
+# Stack references and comparisons to form representation of all stimuli used in the task.
 # (N, K=2, d=2): slot 0 ref, slot 1 comparison
-stimuli = jnp.stack([refs, comparisons], axis=1)
+stimuli = jnp.stack([references, comparisons], axis=1)
 
 # --8<-- [start:simulate_data]
 # Simulate observed responses using the likelihood implied by the task.
@@ -263,7 +263,7 @@ p_correct = prob_params[0]
 # - This is equivalent to storing X with shape (N, K, d) and y with shape (N, R)
 #   where N is trials, K is number of distinct stimuli per trial, d is stimulus
 #   dimensionality, and R is number of response channels.
-# - For OddityTask, X[:,0,:]=refs and X[:,1,:]=comparisons.
+# - For OddityTask, X[:,0,:]=references and X[:,1,:]=comparisons.
 # - Note that even though oddity is a 3-item task, we only store (ref, comparison)
 #   because the oddity trial is assumed to be (ref, ref, comparison)
 #

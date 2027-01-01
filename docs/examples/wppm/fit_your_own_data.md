@@ -94,7 +94,7 @@ better fit.
 We look at the fits on a 7 x 7 grid of reference points:
 
 ```python title="Reference points"
---8<-- "docs/examples/wppm/fit_your_own_data.py:refs"
+--8<-- "docs/examples/wppm/fit_your_own_data.py:references"
 ```
 
 For thresholds we predict with more Monte Carlo samples than we fit with. This is because the

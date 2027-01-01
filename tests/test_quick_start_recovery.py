@@ -106,18 +106,18 @@ def _simulate(n_trials: int = NUM_TRIALS):
     truth_model = WPPM(prior=Prior(), likelihood=task, noise=noise)
     truth_params = truth_model.init_params(jr.PRNGKey(123))
 
-    refs = jnp.repeat(REF_POINT, repeats=n_trials, axis=0)
+    references = jnp.repeat(REF_POINT, repeats=n_trials, axis=0)
     truth_field = WPPMCovarianceField.from_params(truth_model, truth_params)
-    sigmas = truth_field(refs)[0]  # (n_trials, 2, 2), sample axis of 1 dropped
+    sigmas = truth_field(references)[0]  # (n_trials, 2, 2), sample axis of 1 dropped
 
     k_dir, k_sim = jr.split(jr.PRNGKey(3))
     angles = jr.uniform(k_dir, (n_trials,), minval=0.0, maxval=2 * jnp.pi)
     dirs = jnp.stack([jnp.cos(angles), jnp.sin(angles)], axis=1)
     chol = jnp.linalg.cholesky(sigmas)
     comps = jnp.clip(
-        refs + MAHAL_RADIUS * jnp.einsum("nij,nj->ni", chol, dirs), -1.0, 1.0
+        references + MAHAL_RADIUS * jnp.einsum("nij,nj->ni", chol, dirs), -1.0, 1.0
     )
-    stimuli = jnp.stack([refs, comps], axis=1)
+    stimuli = jnp.stack([references, comps], axis=1)
     responses, _ = task.simulate(truth_params, stimuli, truth_model, key=k_sim)
     return TrialData(stimuli=stimuli, responses=responses), task, noise, truth_field
 

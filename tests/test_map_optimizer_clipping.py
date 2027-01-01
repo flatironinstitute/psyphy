@@ -41,11 +41,11 @@ def model():
 @pytest.fixture
 def data():
     k1, k2 = jr.split(jr.PRNGKey(42))
-    refs = jr.normal(k1, (20, 2))
-    comps = refs + jr.normal(k2, (20, 2)) * 0.3
+    references = jr.normal(k1, (20, 2))
+    comps = references + jr.normal(k2, (20, 2)) * 0.3
     d = ResponseData()
     for i in range(20):
-        d.add_trial((refs[i], comps[i]), 1)
+        d.add_trial((references[i], comps[i]), 1)
     return d
 
 

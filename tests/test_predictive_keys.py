@@ -52,9 +52,9 @@ def posterior(model):
 
 @pytest.fixture
 def X_paired():
-    refs = jnp.array([[0.0, 0.0], [0.3, 0.3]])
+    references = jnp.array([[0.0, 0.0], [0.3, 0.3]])
     comps = jnp.array([[0.05, 0.0], [0.35, 0.3]])
-    return jnp.stack([refs, comps], axis=1)  # (n_test=2, K=2, d=2)
+    return jnp.stack([references, comps], axis=1)  # (n_test=2, K=2, d=2)
 
 
 # ==============================================================================

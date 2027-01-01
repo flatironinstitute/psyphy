@@ -51,11 +51,11 @@ class TestMCLikelihood:
     def test_mc_likelihood_shape_and_dtype(self, model, simple_params):
         """Test MC likelihood returns scalar with correct dtype."""
 
-        refs = jnp.array([[0.0, 0.0]])
+        references = jnp.array([[0.0, 0.0]])
         comparisons = jnp.array([[0.1, 0.1]])
 
         data = TrialData(
-            stimuli=jnp.stack([refs, comparisons], axis=1),
+            stimuli=jnp.stack([references, comparisons], axis=1),
             responses=jnp.array([1], dtype=jnp.int32),
         )
 
@@ -133,11 +133,11 @@ class TestMCLikelihood:
             noise=model.noise,
         )
         data = ResponseData()
-        refs = jnp.array([[0.0, 0.0]])
+        references = jnp.array([[0.0, 0.0]])
         comparisons = jnp.array([[0.2, 0.1]])
 
         data = TrialData(
-            stimuli=jnp.stack([refs, comparisons], axis=1),
+            stimuli=jnp.stack([references, comparisons], axis=1),
             responses=jnp.array([1], dtype=jnp.int32),
         )
 
@@ -173,11 +173,11 @@ class TestMCLikelihood:
 
     def test_mc_likelihood_batch_correctness(self, model, simple_params):
         """MC likelihood should handle multiple trials correctly"""
-        refs = jnp.array([[0.0, 0.0], [0.5, 0.5], [-0.3, 0.2]])
+        references = jnp.array([[0.0, 0.0], [0.5, 0.5], [-0.3, 0.2]])
         comparisons = jnp.array([[0.1, 0.1], [0.6, 0.4], [-0.2, 0.3]])
 
         data = TrialData(
-            stimuli=jnp.stack([refs, comparisons], axis=1),
+            stimuli=jnp.stack([references, comparisons], axis=1),
             responses=jnp.array([1, 0, 1], dtype=jnp.int32),
         )
 
@@ -214,11 +214,11 @@ class TestMCLikelihood:
 
         task = FixedProbTask()
         # dummy data: 3 data points
-        refs = jnp.array([[0.0], [0.0], [0.0]])
+        references = jnp.array([[0.0], [0.0], [0.0]])
         comparisons = jnp.array([[0.1], [0.1], [0.1]])
 
         data = TrialData(
-            stimuli=jnp.stack([refs, comparisons], axis=1),
+            stimuli=jnp.stack([references, comparisons], axis=1),
             responses=jnp.array([1, 0, 1], dtype=jnp.int32),
         )
 
@@ -246,10 +246,10 @@ class TestMCLikelihood:
         Smaller bandwidth -> sharper transitions (closer to step function).
         """
         data = ResponseData()
-        refs = jnp.array([[0.0, 0.0]])
+        references = jnp.array([[0.0, 0.0]])
         comparisons = jnp.array([[0.1, 0.1]])
         data = TrialData(
-            stimuli=jnp.stack([refs, comparisons], axis=1),
+            stimuli=jnp.stack([references, comparisons], axis=1),
             responses=jnp.array([1], dtype=jnp.int32),
         )
 
@@ -905,9 +905,9 @@ class TestSimulate:
         return model.init_params(jr.PRNGKey(42))
 
     def test_simulate_returns_correct_shapes(self, model, simple_params):
-        refs = jnp.array([[0.0, 0.0], [0.3, 0.1]])
+        references = jnp.array([[0.0, 0.0], [0.3, 0.1]])
         comparisons = jnp.array([[0.1, 0.1], [0.4, 0.2]])
-        stimuli = jnp.stack([refs, comparisons], axis=1)
+        stimuli = jnp.stack([references, comparisons], axis=1)
         responses, p_correct = model.likelihood.simulate(
             simple_params, stimuli, model, key=jr.PRNGKey(0)
         )
@@ -916,18 +916,18 @@ class TestSimulate:
         assert responses.dtype == jnp.int32
 
     def test_simulate_responses_are_binary(self, model, simple_params):
-        refs = jnp.array([[0.0, 0.0]] * 20)
+        references = jnp.array([[0.0, 0.0]] * 20)
         comparisons = jnp.array([[0.2, 0.2]] * 20)
-        stimuli = jnp.stack([refs, comparisons], axis=1)
+        stimuli = jnp.stack([references, comparisons], axis=1)
         responses, _ = model.likelihood.simulate(
             simple_params, stimuli, model, key=jr.PRNGKey(1)
         )
         assert jnp.all((responses == 0) | (responses == 1))
 
     def test_simulate_p_correct_in_range(self, model, simple_params):
-        refs = jnp.array([[0.0, 0.0]])
+        references = jnp.array([[0.0, 0.0]])
         comparisons = jnp.array([[0.3, 0.3]])
-        stimuli = jnp.stack([refs, comparisons], axis=1)
+        stimuli = jnp.stack([references, comparisons], axis=1)
         _, p_correct = model.likelihood.simulate(
             simple_params, stimuli, model, key=jr.PRNGKey(2)
         )
@@ -935,9 +935,9 @@ class TestSimulate:
         assert jnp.all(p_correct > 0) and jnp.all(p_correct < 1)
 
     def test_simulate_reproducible_with_same_key(self, model, simple_params):
-        refs = jnp.array([[0.0, 0.0]] * 5)
+        references = jnp.array([[0.0, 0.0]] * 5)
         comparisons = jnp.array([[0.2, 0.2]] * 5)
-        stimuli = jnp.stack([refs, comparisons], axis=1)
+        stimuli = jnp.stack([references, comparisons], axis=1)
         r1, p1 = model.likelihood.simulate(
             simple_params, stimuli, model, key=jr.PRNGKey(7)
         )
@@ -948,9 +948,9 @@ class TestSimulate:
         assert jnp.allclose(p1[0], p2[0])
 
     def test_simulate_differs_with_different_key(self, model, simple_params):
-        refs = jnp.array([[0.0, 0.0]] * 50)
+        references = jnp.array([[0.0, 0.0]] * 50)
         comparisons = jnp.array([[0.2, 0.2]] * 50)
-        stimuli = jnp.stack([refs, comparisons], axis=1)
+        stimuli = jnp.stack([references, comparisons], axis=1)
         r1, _ = model.likelihood.simulate(
             simple_params, stimuli, model, key=jr.PRNGKey(0)
         )

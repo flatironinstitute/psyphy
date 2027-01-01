@@ -242,13 +242,13 @@ class TestWishartIntegration:
         # Generate simple training data
         n = 20
         key = jr.PRNGKey(42)
-        refs = jr.uniform(key, (n, 2))
-        comparisons = refs + 0.05
+        references = jr.uniform(key, (n, 2))
+        comparisons = references + 0.05
         # y = jnp.ones(n, dtype=int)
-        # X = jnp.stack([refs, comparisons], axis=1)
+        # X = jnp.stack([references, comparisons], axis=1)
         responses = jnp.ones((n,), dtype=jnp.int32)
 
-        stimuli = jnp.stack([refs, comparisons], axis=1)
+        stimuli = jnp.stack([references, comparisons], axis=1)
         data = TrialData(stimuli=stimuli, responses=responses)
 
         # fit
@@ -256,10 +256,10 @@ class TestWishartIntegration:
         param_post = optimizer.fit(model, data)
 
         # Should be able to make predictions
-        # pred_post = model.posterior(refs[:5], comparisons=comparisons[:5])
+        # pred_post = model.posterior(references[:5], comparisons=comparisons[:5])
         pred_post = WPPMPredictivePosterior(
             param_post,
-            jnp.stack([refs[:5], comparisons[:5]], axis=1),
+            jnp.stack([references[:5], comparisons[:5]], axis=1),
             key=jr.PRNGKey(0),
         )
         assert pred_post.mean.shape == (5,)
